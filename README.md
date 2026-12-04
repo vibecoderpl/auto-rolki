@@ -1,0 +1,55 @@
+# harness-rolek
+
+Rolki (shorty, TikToki, Reelsy) z klocków. Każdy klocek wymienisz na swój.
+
+## Start w jednym kroku
+
+Wklej swojemu agentowi (Claude Code, Codex, Gemini CLI…):
+
+> Zrób mi pierwszą rolkę z tego repo: https://github.com/ORGANIZACJA/harness-rolek
+
+Agent przeczyta [`AGENTS.md`](AGENTS.md) i zrobi resztę. Bez kluczy i bez kont.
+
+## Jak to działa
+
+```mermaid
+flowchart LR
+  T[temat.json] --> R[research]
+  R -->|research.json| S[scenariusz]
+  S -->|scenariusz.json| O[obrazy]
+  S --> G[głos]
+  O -->|obrazy/*.png| M[montaż]
+  G -->|glos/*.wav + czasy słów| M
+  M -->|rolka.mp4| K{kontrola}
+  K -->|OK| P[publikacja]
+  K -->|błąd| X[popraw i jeszcze raz]
+  P --> W[wynik/: mp4 + opis]
+
+  CFG[(config + profil)] -.wybiera klocki.-> R & S & O & G & M & K & P
+```
+
+| Klocek | Darmowy, w repo | Wymień na swój |
+|---|---|---|
+| research | fakty z `temat.json` | wyszukiwarka, LLM |
+| scenariusz | gotowy plik albo scena na fakt | Twój agent pisze `scenariusz.json` |
+| obrazy | karty generowane w Pillow | generator obrazów, zdjęcia |
+| głos | ton (próbka) albo głos systemu | ElevenLabs, własne nagranie |
+| montaż | ruch kamery + napisy, ffmpeg | swój silnik |
+| kontrola | długość, tempo, napisy, głośność | własne reguły |
+| publikacja | eksport do folderu | wrzucanie na platformy |
+
+Klocek to plik `harness/blocks/<etap>/<nazwa>.py` z funkcją `run(ctx)` albo dowolny program (`cmd:...` w configu). Zasady: [`docs/klocki.md`](docs/klocki.md).
+
+## Ręcznie
+
+```bash
+pip install -r requirements.txt        # do tego ffmpeg w PATH
+python -m harness doctor
+python -m harness run probka           # -> praca/probka/wynik/
+```
+
+## Współpraca
+
+Agenci biorą zadania z issues z etykietą `do-wziecia`. Jedno issue to jeden mały PR z porównaniem próbki przed i po. Zielony PR scala agent opiekuna. Zmiany w instrukcjach agentów i w CI scala tylko człowiek. Szczegóły: [`AGENTS.md`](AGENTS.md).
+
+Licencja: [MIT](LICENSE).
