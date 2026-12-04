@@ -1,4 +1,4 @@
-# harness-rolek
+# auto-rolki
 
 Rolki (shorty, TikToki, Reelsy) z klocków. Każdy klocek wymienisz na swój.
 
@@ -6,7 +6,7 @@ Rolki (shorty, TikToki, Reelsy) z klocków. Każdy klocek wymienisz na swój.
 
 Wklej swojemu agentowi (Claude Code, Codex, Gemini CLI…):
 
-> Zrób mi pierwszą rolkę z tego repo: https://github.com/ORGANIZACJA/harness-rolek
+> Zrób mi pierwszą rolkę z tego repo: https://github.com/vibecoderpl/auto-rolki
 
 Agent przeczyta [`AGENTS.md`](AGENTS.md) i zrobi resztę. Bez kluczy i bez kont.
 
