@@ -44,10 +44,11 @@ def check(work, S, C) -> dict:
     if not lo - EPS <= dur <= hi + EPS:
         err.append(f"długość {dur:.1f} s, ma być {lo}–{hi} s")
     slo, shi = S["shot_s"]
-    for s in m["ujecia"]:
+    for i, s in enumerate(m["ujecia"]):
         d = s["do"] - s["od"]
-        if d < slo - EPS or d > shi + EPS:
-            err.append(f"ujęcie {s['id']}: {d:.2f} s, ma być {slo}–{shi} s")
+        top = shi + (S["end_after_speech_s"] if i == len(m["ujecia"]) - 1 else 0)  # ostatnie ujęcie trzyma puentę
+        if d < slo - EPS or d > top + EPS:
+            err.append(f"ujęcie {s['id']}: {d:.2f} s, ma być {slo}–{top:g} s")
     clo, chi = S["caption_words"]
     for c in m["napisy"]:
         n = len(c["slowa"])
