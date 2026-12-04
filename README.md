@@ -43,7 +43,7 @@ flowchart LR
 | głos | ton (próbka) albo głos systemu | ElevenLabs, własne nagranie |
 | montaż | ruch kamery + napisy, ffmpeg | swój silnik |
 | kontrola | długość, tempo, napisy, głośność | własne reguły |
-| publikacja | eksport do folderu | wrzucanie na platformy |
+| publikacja | eksport do folderu; agent wrzuca po Twoim „tak” (AGENTS.md 3a) | skrypt wrzucania |
 
 Klocek to plik `harness/blocks/<etap>/<nazwa>.py` z funkcją `run(ctx)` albo dowolny program (`cmd:...` w configu). Zasady: [`docs/klocki.md`](docs/klocki.md).
 

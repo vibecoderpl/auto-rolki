@@ -48,6 +48,18 @@ Swoje rzeczy użytkownik trzyma tylko poza plikami repo: `moje/`, `profiles/loca
    - całość ma 22–26 s.
 4. Prawdziwy głos: utwórz `profiles/local.toml` z treścią `[bloki]` / `glos = "systemowy"`. Domyślny `ton` to tylko rytm, bez słów.
 5. `python -m harness run moje/<nazwa>`. Pokaż wynik.
+6. Zapytaj jednym zdaniem: „Wrzucić tę rolkę? Gdzie (YouTube, TikTok, Instagram, Facebook) i na kiedy?”. Bez wyraźnego „tak” z platformą nic nie wrzucasz. To osobna zgoda na tę jedną rolkę, nie na kolejne.
+
+## 3a. Wrzucenie (tylko po „tak” z kroku 3.6)
+
+Potrzebujesz narzędzia do sterowania przeglądarką użytkownika (np. Claude in Chrome). Nie masz? Powiedz, gdzie leżą `wynik/*.mp4` i `wynik/*.txt` (tytuł, opis, tagi), i że wrzuci je sam.
+
+1. Pracujesz w przeglądarce, w której użytkownik jest zalogowany. Logowanie, hasła, kody i CAPTCHA robi on, nigdy Ty. Najpierw sprawdź, że konto/kanał jest właściwe.
+2. Plik: `wynik/<nazwa>.mp4`. Tytuł, opis i tagi z `wynik/<nazwa>.txt`, bez zmian.
+3. YouTube: Studio → Utwórz → Prześlij film; „nie dla dzieci”; pole o treściach zmienionych/AI zgodnie z prawdą. TikTok: tiktok.com/upload. Instagram i Facebook: Meta Business Suite → Utwórz rolkę (jedna rolka idzie na oba).
+4. Widoczność: **Zaplanuj** na termin od użytkownika. Bez terminu zapytaj. Nigdy „Opublikuj teraz”, chyba że użytkownik tak powiedział.
+5. Platforma pokazuje okno, którego nie rozumiesz, albo prosi o płatność lub nową zgodę? Zatrzymaj się i zapytaj.
+6. Raport jednym-dwoma zdaniami: platforma, link, data i godzina publikacji.
 
 ## 4. Gdy coś nie działa
 
