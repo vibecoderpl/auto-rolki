@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Roboty w Chinach · Ocena paczki</title>
+<style>
+:root{color-scheme:light;--bg:#f6f2ea;--fg:#241f1a;--kart:#fffdf9;--lin:#d8d0c2;--muted:#61564b;--ak:#1a6b3c;--akbg:#e4f3ea}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c1a17;--fg:#ece6da;--kart:#27241f;--lin:#544b40;--muted:#c7baaa;--ak:#a0ddb8;--akbg:#1f3a2b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:24px clamp(14px,3vw,42px) 110px}
+header{border-bottom:1px solid var(--lin);padding-bottom:16px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:0 0 5px}
+h2{font-size:19px;margin:0}
+h3{font-size:16px;margin:0}
+.grupa{margin:18px 0 24px}
+.grupa>h3{margin:0 0 8px}
+.skoki{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 14px;font-size:14px}
+.skoki a{color:var(--ak)}
+p{margin:0}
+header p,.podpis,.naglowek p,small{color:var(--muted)}
+section{margin-top:26px}
+.naglowek{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:0 0 10px}
+.siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.m,.k,.t{background:var(--kart);border:1px solid var(--lin);border-radius:10px;padding:12px}
+.m.on,.t.on{border-color:var(--ak);box-shadow:inset 0 0 0 1px var(--ak);background:var(--akbg)}
+.m h4{font-size:16px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:400;cursor:pointer}
+.glowna{margin:8px 0 0}
+.glowna span{display:inline-block;padding:2px 8px;border-radius:6px;color:var(--ak);background:var(--akbg);font-weight:600}
+.glowna [hidden]{display:none}
+input[type=checkbox],input[type=radio]{accent-color:var(--ak);width:18px;height:18px;margin:0;flex:none}
+.rz{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;width:100%}
+.rz img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;background:var(--bg)}
+.dol{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.dol img{display:block;flex:none;width:168px;height:94px;border-radius:3px}
+.maly{border:0;padding:0;background:transparent;cursor:zoom-in;flex:none}
+.podpis{font-size:13px;overflow-wrap:anywhere}
+.t{display:flex;gap:10px;align-items:center;margin:0 0 6px;padding:7px 10px}
+input[type=text],textarea{font:inherit;color:inherit;background:var(--kart);border:1px solid var(--lin);border-radius:6px;padding:7px 9px;width:100%;min-width:0}
+textarea{min-height:108px}
+small{white-space:nowrap}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}
+#tags{overflow-wrap:anywhere}
+footer{position:fixed;bottom:0;left:0;right:0;padding:9px clamp(14px,3vw,42px);background:var(--kart);border-top:1px solid var(--lin);z-index:1;display:flex;justify-content:space-between;gap:10px;align-items:center}
+footer a{color:var(--ak);font-size:14px}
+#st{font-size:14px}
+@media(max-width:600px){footer{flex-wrap:wrap}main{padding-bottom:150px}}
+button.dzialanie{font:inherit;font-size:14px;padding:6px 12px;cursor:pointer;color:var(--fg);background:var(--akbg);border:1px solid var(--ak);border-radius:7px}
+button.dzialanie:disabled{opacity:.55;cursor:default}
+dialog{padding:10px;max-width:96vw;max-height:96vh;overflow:auto;background:var(--kart);color:var(--fg);border:1px solid var(--lin);border-radius:8px}
+dialog::backdrop{background:rgba(0,0,0,.84)}
+dialog img{width:auto;height:auto;max-width:min(1280px,91vw);max-height:78vh;display:block}
+dialog .pasek{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px}
+dialog .pasek div{display:flex;gap:6px}
+@media(max-width:390px){.dol{display:block}.dol img{margin-bottom:5px}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Roboty w Chinach · Paczka publikacji</h1><p id="glowny"></p></header>
+  <section aria-labelledby="hmini">
+    <div class="naglowek">
+      <h2 id="hmini">Miniaturki</h2>
+      <p role="status"><strong id="lm"></strong><span id="ab" hidden> · YouTube Studio przyjmuje do 3 wariantów w jednym teście.</span></p>
+      <button id="youtube" class="dzialanie" type="button" disabled>Otwórz na YouTube</button>
+    </div>
+    <nav id="skoki" class="skoki" aria-label="Style miniaturek"></nav>
+    <div id="mini"></div>
+  </section>
+  <section aria-labelledby="htyt">
+    <div class="naglowek"><h2 id="htyt">Tytuł</h2><p>Wybierz propozycję i popraw tekst albo wpisz własny tytuł.</p></div>
+    <div id="tyt"></div>
+  </section>
+  <section aria-labelledby="hopis">
+    <div class="naglowek"><h2 id="hopis">Opis</h2><p id="licz-opis"></p></div>
+    <textarea id="opis" maxlength="5000" style="min-height:320px"></textarea>
+  </section>
+  <section aria-labelledby="htagi">
+    <div class="naglowek"><h2 id="htagi">Tagi</h2><p id="licz-tagi"></p></div>
+    <p id="tags" class="k"></p>
+  </section>
+  <section aria-labelledby="hust">
+    <div class="naglowek"><h2 id="hust">Ustawienia</h2></div>
+    <p id="ustawienia" class="k"></p>
+  </section>
+  <section>
+    <div class="naglowek"><h2><label for="uw">Uwagi</label></h2></div>
+    <textarea id="uw" maxlength="5000"></textarea>
+  </section>
+</main>
+<footer><a href="/film.mp4" target="_blank" rel="noopener">Otwórz film testowy</a><span id="st" role="status">Wczytuję wybór…</span><button id="zapisz" class="dzialanie" type="button" disabled>Zapisz wybór</button></footer>
+<dialog id="lb" aria-labelledby="lbt">
+  <div class="pasek"><strong id="lbt"></strong><div>
+    <label class="chk"><input type="checkbox" id="lbw">Wybierz</label>
+    <button id="lbl" class="dzialanie" aria-label="Poprzednia miniaturka">←</button>
+    <button id="lbp" class="dzialanie" aria-label="Następna miniaturka">→</button>
+    <button id="lbx" class="dzialanie">Zamknij</button>
+  </div></div>
+  <img id="lbi" alt="">
+</dialog>
+<script type="application/json" id="paczka">
+{
+  "tytul": "Chińskie roboty. Co potrafi humanoid za około 17 tys. zł?",
+  "tytuly_inne": [
+    "Chińskie roboty. Dlaczego prezes pozwolił kopnąć się własnemu robotowi?",
+    "Chińskie roboty. Jak z laboratorium trafiły na ring?",
+    "Chińskie roboty. Po co wysyłać humanoida na półmaraton?",
+    "Chińskie roboty. Co mówi cennik o wyścigu z USA?",
+    "Chińskie roboty. Jak z tańca w telewizji zrobiło się kung-fu?",
+    "Chińskie roboty. Co potrafi mały humanoid za około 5,5 tys. zł?",
+    "Unitree. Co dostajesz, gdy robot-pies kosztuje około 5,5 tys. zł?",
+    "Unitree. Jak humanoid zrobił salto bez hydrauliki?",
+    "Unitree. Jak pies sterowany padem zaprowadził firmę na giełdę?",
+    "Unitree. Co się dzieje, gdy roboty boksują o złoty pas?",
+    "Unitree. Skąd się wziął humanoid w cenie używanego auta?",
+    "Unitree. Co zobaczyła widownia, gdy humanoidy wyszły na scenę?"
+  ],
+  "opis": "Chińskie roboty robią salta i walczą w ringu. Jaka jest cena humanoida Unitree R1 AIR i co potrafi maszyna wyceniona w Chinach na około 17 tys. zł?\n\n\nZaczynamy od psa sterowanego padem, zbudowanego w szanghajskim laboratorium. Potem sprawdzamy, jak Unitree doszło do humanoidów i dlaczego prezes EngineAI pozwolił kopnąć się własnemu robotowi. W chińskich cenach wyjściowych około 5,5 tys. zł wystarcza na małego humanoida Noetix Bumi albo na robota-psa Unitree Go2. Po drodze odwiedzamy telewizyjną galę, ring i igrzyska robotów.\n\n0:00 Wstęp\n1:34 Pies z laboratorium\n5:29 Wyścig\n9:10 Wielkie show\n13:58 Rok pierwszy i co dalej\n\n#roboty #Chiny #Unitree #humanoid #robotyka",
+  "tagi": [
+    "chińskie roboty",
+    "roboty w Chinach",
+    "Unitree",
+    "Unitree Robotics",
+    "Unitree R1 AIR",
+    "Unitree H1",
+    "Unitree G1",
+    "Unitree Go2",
+    "robot pies",
+    "humanoid",
+    "robot humanoidalny",
+    "cena humanoida",
+    "Noetix Bumi",
+    "EngineAI T800",
+    "boks robotów",
+    "igrzyska robotów",
+    "robotyka"
+  ],
+  "kategoria": "Nauka i technika",
+  "jezyk": "pl",
+  "dla_dzieci": false,
+  "zmienione_tresci": false,
+  "widocznosc_start": "prywatny",
+  "czasy_rozdzialow_s": [
+    0,
+    94,
+    329,
+    550,
+    838
+  ],
+  "dlugosc_s": 1132.68,
+  "miniatury_test": [],
+  "miniatury": {
+    "K1": {
+      "haslo": [
+        "HUMANOID ZA OKOŁO",
+        "17 000 ZŁ"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Chińskie roboty. Co potrafi humanoid za około 17 tys. zł?",
+      "podpis": "Unitree R1 AIR · Pudong nocą",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Pudong nocą"
+    },
+    "K2": {
+      "haslo": [
+        "ROBOT ZA CENĘ",
+        "DOBREGO TELEFONU"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Co dostajesz, gdy robot-pies kosztuje około 5,5 tys. zł?",
+      "podpis": "Unitree Go2 · Pudong nocą",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Pudong nocą"
+    },
+    "K3": {
+      "haslo": [
+        "TEN ROBOT",
+        "ZROBIŁ SALTO"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Jak humanoid zrobił salto bez hydrauliki?",
+      "podpis": "Unitree H1 · Hala prób",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Hala prób"
+    },
+    "K4": {
+      "haslo": [
+        "CHINY WYPRZEDZIŁY",
+        "JUŻ AMERYKĘ?"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Chińskie roboty. Co mówi cennik o wyścigu z USA?",
+      "podpis": "Unitree G1 · Wang Xingxing · Hala treningowa",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Hala treningowa"
+    },
+    "K5": {
+      "haslo": [
+        "OD PSA",
+        "DO HUMANOIDA"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Jak pies sterowany padem zaprowadził firmę na giełdę?",
+      "podpis": "Unitree Go2 · Wang Xingxing · Laboratorium",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Laboratorium"
+    },
+    "K6": {
+      "haslo": [
+        "ILE KOSZTUJE",
+        "TAKI ROBOT?"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Skąd się wziął humanoid w cenie używanego auta?",
+      "podpis": "Unitree R1 · Wang Xingxing · Sala pokazowa",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Sala pokazowa"
+    },
+    "K7": {
+      "haslo": [
+        "ROBOT W RINGU",
+        "KTO TU WYGRA?"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Co się dzieje, gdy roboty boksują o złoty pas?",
+      "podpis": "Unitree G1 · Ring bokserski",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Ring bokserski"
+    },
+    "K8": {
+      "haslo": [
+        "PRAWIE JAK PIES",
+        "A JEDNAK ROBOT"
+      ],
+      "styl": "Napis w grafice · turkus",
+      "tytul": "Unitree. Co dostajesz, gdy robot-pies kosztuje około 5,5 tys. zł?",
+      "podpis": "Unitree Go2 · Hala robotów",
+      "para": null,
+      "pora": "ciemna",
+      "tlo": "Hala robotów"
+    }
+  }
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const p = JSON.parse($("paczka").textContent);
+const tytuly = [p.tytul, ...p.tytuly_inne, ""];
+const grupy = new Map();
+for (const [k, m] of Object.entries(p.miniatury)) {
+  if (!/^[A-Z][0-9]?$/.test(k)) continue;
+  if (!grupy.has(m.styl)) grupy.set(m.styl, []);
+  grupy.get(m.styl).push(k);
+}
+const identyfikatory = [...grupy.values()].flat();
+const karty = new Map();
+const plik = k => "miniatura_" + k + ".jpg?v=7";
+const etykieta = k => [k, p.miniatury[k].styl].filter(Boolean).join(" · ");
+const opisObrazu = k => p.miniatury[k].haslo.join(" ") || "Roboty w Chinach";
+let wybor = {tytul:p.tytul, wlasny:"", miniatury:[...p.miniatury_test], uwagi:"", glowna:null, opis:""};
+let serwer = false, timer, kolejka = Promise.resolve(), rewizja = 0;
+let niezapisane = false, numerOdczytu = 0;
+const zmienione = new Set();
+let otwarta = 0;
+
+function zaplanuj(...pola) {
+  if (!serwer) return;
+  pola.forEach(pole => zmienione.add(pole));
+  niezapisane = true;
+  rewizja++;
+  clearTimeout(timer);
+  $("st").textContent = "Zmiany czekają na zapis…";
+  timer = setTimeout(zapisz, 350);
+}
+
+function zapisz(przedPodgladem = false) {
+  if (!serwer) return;
+  niezapisane = true;
+  clearTimeout(timer);
+  const wersja = ++rewizja;
+  const body = JSON.stringify(Object.fromEntries([...zmienione].map(pole => [pole, wybor[pole]])));
+  kolejka = kolejka.then(async () => {
+    if (!przedPodgladem && wersja !== rewizja) return false;
+    try {
+      const odp = await fetch("/wybory", {method:"POST", headers:{"Content-Type":"application/json"}, body});
+      if (!odp.ok) throw new Error(await odp.text());
+      if (wersja === rewizja) {
+        const zapis = await odp.json();
+        if (wersja !== rewizja) return true;
+        zmienione.clear();
+        niezapisane = false;
+        wybor.glowna = zapis.glowna;
+        odswiezMiniaturki();
+        $("st").textContent = "Zapisano w wybor.json";
+      }
+      return true;
+    } catch {
+      if (wersja === rewizja) $("st").textContent = "Zapis się nie powiódł. Kliknij „Zapisz wybór”, aby ponowić.";
+      return false;
+    }
+  });
+  return kolejka;
+}
+
+async function otworzYouTube() {
+  // Otwarcie karty musi nastąpić podczas kliknięcia. Nawigacja czeka na zapis /wybory.
+  const karta = window.open("about:blank", "_blank");
+  if (!karta) {
+    $("st").textContent = "Przeglądarka zablokowała nową kartę. Zezwól na jej otwieranie i spróbuj ponownie.";
+    return;
+  }
+  karta.opener = null;
+  $("youtube").disabled = true;
+  try {
+    if (await zapisz(true)) karta.location.replace("https://www.youtube.com/#pv-port=" + location.port);
+    else karta.close();
+  } finally {
+    $("youtube").disabled = false;
+  }
+}
+
+function pokaz(k) {
+  otwarta = identyfikatory.indexOf(k);
+  $("lbt").textContent = etykieta(k) + " · 1280 × 720";
+  $("lbi").src = plik(k);
+  $("lbi").alt = opisObrazu(k);
+  odswiezWyborPodgladu();
+  if (!$("lb").open) $("lb").showModal();
+}
+
+function przelaczOtwarta(krok) {
+  pokaz(identyfikatory[(otwarta + krok + identyfikatory.length) % identyfikatory.length]);
+}
+
+function odswiezWyborPodgladu() {
+  const k = identyfikatory[otwarta];
+  $("lbw").checked = wybor.miniatury.includes(k);
+  $("lbw").setAttribute("aria-label", "Wybierz miniaturkę " + k + " w podglądzie");
+}
+
+function wybierzMiniaturke(k, zaznaczona) {
+  wybor.miniatury = zaznaczona ? [...new Set([...wybor.miniatury, k])] : wybor.miniatury.filter(l => l !== k);
+  if (!zaznaczona && wybor.glowna === k) {
+    wybor.glowna = null;
+    zmienione.delete("glowna");
+  }
+  odswiezMiniaturki();
+  zaplanuj("miniatury");
+}
+
+function odswiezMiniaturki() {
+  odswiezWyborPodgladu();
+  const ile = wybor.miniatury.length;
+  $("lm").textContent = "Zaznaczono " + ile + " z " + identyfikatory.length;
+  $("ab").hidden = ile <= 3;
+  for (const [k, karta] of karty) {
+    const wybrana = wybor.miniatury.includes(k);
+    karta.classList.toggle("on", wybrana);
+    const pole = karta.querySelector("input");
+    pole.checked = wybrana;
+    const glowna = wybrana && wybor.glowna === k;
+    karta.querySelector(".glowna").hidden = !glowna && (!serwer || !wybrana);
+    karta.querySelector(".glowna span").hidden = !glowna;
+    karta.querySelector(".glowna button").hidden = !serwer || !wybrana || glowna;
+  }
+}
+
+function kartaMiniaturki(k) {
+  const m = p.miniatury[k];
+  const karta = document.createElement("article");
+  karta.className = "m";
+  karta.dataset.k = k;
+  karta.innerHTML = '<h4><span></span><label class="chk"><input type="checkbox">Wybierz</label></h4>'
+    + '<button type="button" class="rz"><img width="1280" height="720" loading="lazy"></button>'
+    + '<div class="glowna" hidden><span hidden>główna</span><button class="dzialanie" type="button" hidden>Ustaw jako główną</button></div>'
+    + '<div class="dol"><button type="button" class="maly"><img width="168" height="94" loading="lazy" alt=""></button><p class="podpis"></p></div>';
+  karta.querySelector("h4 span").textContent = "Miniaturka " + etykieta(k);
+  const pole = karta.querySelector("input");
+  pole.setAttribute("aria-label", "Wybierz miniaturkę " + k);
+  pole.onchange = () => wybierzMiniaturke(k, pole.checked);
+  const ustawGlowna = karta.querySelector(".glowna button");
+  ustawGlowna.setAttribute("aria-label", "Ustaw jako główną miniaturkę " + k);
+  ustawGlowna.onclick = () => {
+    wybor.glowna = k;
+    odswiezMiniaturki();
+    zaplanuj("glowna");
+  };
+  const przycisk = karta.querySelector(".rz");
+  przycisk.setAttribute("aria-label", "Powiększ miniaturkę " + k);
+  przycisk.onclick = () => pokaz(k);
+  const maly = karta.querySelector(".maly");
+  maly.setAttribute("aria-label", "Powiększ mały podgląd " + k);
+  maly.onclick = () => pokaz(k);
+  karta.querySelector(".rz img").alt = opisObrazu(k);
+  karta.querySelector(".rz img").src = plik(k);
+  karta.querySelector(".dol img").src = "podglady/" + plik(k);
+  karta.querySelector(".podpis").textContent = m.podpis || m.haslo.join(" ") || opisObrazu(k);
+  karty.set(k, karta);
+  return karta;
+}
+
+function pokazMiniaturki() {
+  for (const [styl, ids] of grupy) {
+    const grupa = document.createElement("div");
+    grupa.className = "grupa";
+    grupa.id = "styl-" + ids[0];
+    const link = document.createElement("a");
+    link.href = "#" + grupa.id;
+    link.textContent = styl;
+    $("skoki").append(link);
+    const naglowek = document.createElement("h3");
+    naglowek.textContent = styl;
+    const siatka = document.createElement("div");
+    siatka.className = "siatka";
+    siatka.append(...ids.map(kartaMiniaturki));
+    grupa.append(naglowek, siatka);
+    $("mini").append(grupa);
+  }
+  odswiezMiniaturki();
+}
+
+function pokazTytuly() {
+  $("tyt").replaceChildren();
+  const pierwotny = tytuly.indexOf(wybor.tytul);
+  const wybrany = pierwotny >= 0 ? pierwotny : tytuly.length - 1;
+  for (const [i, tytul] of tytuly.entries()) {
+    const wiersz = document.createElement("div");
+    wiersz.className = "t";
+    const nowy = tytul === "";
+    const etykieta = nowy ? "Własny tytuł" : "Tytuł " + (i + 1);
+    wiersz.innerHTML = '<input type="radio" name="tytul"><input type="text" maxlength="100"><small></small>';
+    const [radio, pole] = wiersz.querySelectorAll("input");
+    const licznik = wiersz.querySelector("small");
+    radio.setAttribute("aria-label", "Wybierz " + etykieta.toLowerCase());
+    pole.setAttribute("aria-label", etykieta);
+    pole.value = i === wybrany ? (wybor.wlasny || wybor.tytul) : tytul;
+    pole.placeholder = nowy ? etykieta : tytul;
+    radio.checked = i === wybrany;
+    wiersz.classList.toggle("on", radio.checked);
+    const policz = () => { licznik.textContent = pole.value.length + "/100"; };
+    const wybierz = () => {
+      radio.checked = true;
+      wybor.tytul = tytul;
+      wybor.wlasny = pole.value === tytul ? "" : pole.value;
+      for (const r of $("tyt").children) r.classList.toggle("on", r === wiersz);
+      zaplanuj("tytul", "wlasny");
+    };
+    radio.onchange = wybierz;
+    pole.oninput = () => { policz(); wybierz(); };
+    policz();
+    $("tyt").append(wiersz);
+  }
+}
+
+async function wczytajWybor(pierwszyRaz = false) {
+  if (niezapisane) return;
+  const wersja = rewizja, numer = ++numerOdczytu;
+  try {
+    const odp = await fetch("/wybory", {cache:"no-store"});
+    if (!odp.ok) throw new Error();
+    const zapis = await odp.json();
+    if (numer !== numerOdczytu || wersja !== rewizja) return;
+    const aktualny = {
+      ...wybor, ...zapis,
+      glowna: zapis.glowna ?? null,
+      miniatury: Array.isArray(zapis.miniatury)
+        ? [...new Set(zapis.miniatury.filter(k => identyfikatory.includes(k)))]
+        : Object.keys(zapis).length ? [] : [...p.miniatury_test],
+    };
+    const zmianaTytulu = aktualny.tytul !== wybor.tytul || aktualny.wlasny !== wybor.wlasny;
+    if (aktualny.uwagi !== wybor.uwagi) $("uw").value = aktualny.uwagi;
+    if ((aktualny.opis || "") !== (wybor.opis || "")) $("opis").value = aktualny.opis || p.opis;
+    wybor = aktualny;
+    serwer = true;
+    if (!pierwszyRaz) {
+      if (zmianaTytulu) pokazTytuly();
+      odswiezMiniaturki();
+    }
+    $("zapisz").disabled = false;
+    $("youtube").disabled = false;
+    $("st").textContent = Object.keys(zapis).length ? "Wczytano wybór z wybor.json" : "Zmiany zapisują się w wybor.json";
+  } catch {
+    if (pierwszyRaz) $("st").textContent = "Podgląd. Uruchom start.ps1, aby zapisać wybór.";
+  }
+}
+
+async function init() {
+  $("glowny").textContent = p.tytul;
+  $("tags").textContent = p.tagi.join(", ");
+  $("licz-tagi").textContent = p.tagi.join(", ").length + "/500 znaków";
+  $("ustawienia").textContent = "Polski · " + p.kategoria + " · Nie dla dzieci · Wykorzystanie AI: Nie · Zaplanowany z testem A/B";
+  await wczytajWybor(true);
+  $("uw").value = wybor.uwagi;
+  $("opis").value = wybor.opis || p.opis;
+  $("licz-opis").textContent = $("opis").value.length + "/5000 znaków";
+  $("opis").oninput = () => { wybor.opis = $("opis").value === p.opis ? "" : $("opis").value; $("licz-opis").textContent = $("opis").value.length + "/5000 znaków"; zaplanuj("opis"); };
+  pokazMiniaturki();
+  pokazTytuly();
+  $("uw").oninput = () => { wybor.uwagi = $("uw").value; zaplanuj("uwagi"); };
+  $("zapisz").onclick = () => zapisz();
+  $("youtube").onclick = otworzYouTube;
+  window.addEventListener("focus", () => wczytajWybor());
+  window.addEventListener("pageshow", (e) => { if (e.persisted) wczytajWybor(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") wczytajWybor();
+  });
+}
+
+$("lbw").onchange = e => wybierzMiniaturke(identyfikatory[otwarta], e.target.checked);
+$("lbx").onclick = () => $("lb").close();
+$("lbl").onclick = () => przelaczOtwarta(-1);
+$("lbp").onclick = () => przelaczOtwarta(1);
+$("lb").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") przelaczOtwarta(-1);
+  if (e.key === "ArrowRight") przelaczOtwarta(1);
+});
+init();
+</script>
+</body>
+</html>

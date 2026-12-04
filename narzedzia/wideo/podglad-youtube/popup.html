@@ -1,0 +1,36 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Podgląd na YouTube</title><style>
+:root{--bg:#f6f2ea;--fg:#241f1a;--lin:#cfc6b6}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a17;--fg:#ece6da;--lin:#4a4338}}
+body{margin:0;width:380px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding:12px}
+.serwer,.tr,.mini{display:flex;align-items:center;gap:8px}
+.serwer{margin-bottom:8px}
+.mini{margin-top:8px}
+#st{margin-left:auto;font-size:12px}
+.serwer input,button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--lin);border-radius:6px;padding:4px}
+.serwer input{width:66px}button,select{cursor:pointer}
+#film{font-size:12px;overflow-wrap:anywhere}
+</style></head><body>
+<form class="serwer" id="serwer">
+<label for="port">Port</label>
+<input id="port" type="number" min="1" max="65535" step="1" required>
+<button type="submit">Zapisz</button>
+<span id="film" role="status">Łączenie…</span>
+</form>
+<div class="tr">
+  <label for="tryb">Tryb</label>
+  <select id="tryb">
+    <option value="wszystkie">Wszystkie</option>
+    <option value="porownaj">Porównaj</option>
+    <option value="szukaj">Szukaj</option>
+  </select>
+  <span id="st" role="status">zaznaczone: —</span>
+</div>
+<div class="mini">
+  <label for="glowna">Główna</label>
+  <select id="glowna" disabled></select>
+  <button id="nastepna" type="button" hidden>Następna</button>
+</div>
+<div id="bladGlownej" role="status"></div>
+<script src="ustawienia.js"></script>
+<script src="popup.js"></script>
+</body></html>

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komentarz</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#111214; --pan:#1b1d21; --tx:#ececec; --sl:#8b9099; --ak:#e5484d; --ok:#3fb950; --lin:#2a2d33; --zl:#d6b36a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--tx); font:16px/1.4 system-ui, "Segoe UI", sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:16px 28px 4px; color:var(--sl); font-size:14px; position:relative; }
+  header .licz { color:var(--tx); font-weight:600; font-variant-numeric:tabular-nums; font-size:18px; }
+  header .blok { flex:0 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--tx); font-size:18px; }
+  .lnk { background:none; border:1px solid var(--lin); color:var(--sl); border-radius:6px; padding:4px 10px; cursor:pointer; font-size:14px; }
+  .lnk:hover { color:var(--tx); }
+  .lnk.cicho { border:none; padding:2px 4px; }
+  #sesja { margin-left:auto; background:none; border:none; color:var(--sl); font-size:20px; line-height:1; padding:0 10px 8px; position:relative; cursor:pointer; border-radius:6px; }
+  #sesja:hover { background:#1b1d21; color:var(--tx); }
+  #sesja.uwaga::after { content:""; position:absolute; top:2px; right:4px; width:6px; height:6px; border-radius:50%; background:var(--zl); }
+  .kropka-u { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--zl); flex:none; }
+  .wybor { background:none; border:none; display:flex; align-items:center; gap:12px; cursor:pointer; padding:2px 6px 2px 0; border-radius:6px; color:var(--sl); font-size:14px; min-width:0; text-align:left; }
+  .wybor:hover { background:#1b1d21; }
+  .wybor .strz { font-size:11px; }
+  .lista-seg { position:absolute; left:20px; top:50px; z-index:7; background:var(--pan); border:1px solid var(--lin); border-radius:8px; padding:6px; max-height:70vh; overflow-y:auto; width:min(560px, 90vw); }
+  .lista-seg button { display:flex; gap:10px; width:100%; background:none; border:none; color:var(--tx); text-align:left; padding:7px 10px; border-radius:6px; cursor:pointer; font-size:14px; align-items:baseline; }
+  .lista-seg button:hover, .lista-seg button.ten { background:#24272d; }
+  .lista-seg .nr { color:var(--sl); width:22px; flex:none; font-variant-numeric:tabular-nums; }
+  .lista-seg .tem { flex:1; min-width:0; }
+  .lista-seg .st { flex:none; font-size:12px; color:var(--sl); font-variant-numeric:tabular-nums; }
+  .lista-seg .st.ok { color:var(--ok); }
+  .lista-seg .st.uw { color:var(--zl); }
+  .lista-seg .gora { font-size:12px; color:var(--sl); padding:4px 10px 6px; }
+  main { flex:1; display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:28px; padding:16px 28px 20px; min-height:0; }
+  .ekran { background:#000; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:0; position:relative; aspect-ratio:16/9; align-self:start; max-height:100%; }
+  .ekran video { width:100%; height:100%; object-fit:contain; display:block; background:#000; cursor:pointer; }
+  .ekran .brak-w { color:var(--sl); font-size:18px; padding:28px; text-align:center; }
+  .ekran .pauza, .ekran .wczas { position:absolute; left:12px; font-size:13px; background:rgba(0,0,0,.6); color:var(--tx); padding:3px 8px; border-radius:6px; pointer-events:none; font-variant-numeric:tabular-nums; }
+  .ekran .pauza { top:12px; }
+  .ekran .wczas { bottom:12px; }
+  .prawa { display:flex; flex-direction:column; gap:14px; min-height:0; }
+  .notatka { color:var(--zl); font-size:15px; }
+  .notatka:empty { display:none; }
+  .notatka .wym { color:#b4b9c2; font-size:.9em; }
+  .tr { flex:1; min-height:0; overflow-y:auto; font-size:clamp(16px, 1.25vw, 20px); line-height:1.5; color:#c9ccd2; }
+  .tr .ile { display:block; font-size:13px; color:var(--sl); margin-bottom:6px; }
+  .tr .cicho { color:var(--sl); font-size:15px; }
+  .ster { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .rec { width:84px; height:84px; border-radius:50%; border:3px solid var(--ak); background:transparent; cursor:pointer; position:relative; flex:none; }
+  .rec::after { content:""; position:absolute; inset:14px; border-radius:50%; background:var(--ak); transition:all .15s; }
+  .rec.on::after { inset:24px; border-radius:6px; }
+  .rec.on { animation:puls 1.2s infinite; }
+  @keyframes puls { 50% { box-shadow:0 0 0 10px rgba(229,72,77,.18); } }
+  .btn { background:var(--pan); border:1px solid var(--lin); color:var(--tx); border-radius:8px; padding:10px 16px; font-size:16px; cursor:pointer; }
+  .btn:hover { border-color:var(--sl); }
+  .btn.dalej { background:var(--ok); border-color:var(--ok); color:#06120a; font-weight:600; }
+  .btn.cichy { background:none; color:var(--sl); }
+  .btn.cichy:hover { color:#ffb3b5; border-color:#6a3437; }
+  .stan { color:var(--sl); font-size:14px; min-height:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #stan .lnk { border:none; padding:0; color:var(--tx); text-decoration:underline; text-decoration-color:var(--sl); text-underline-offset:3px; }
+  .poziom { width:160px; height:6px; background:linear-gradient(90deg, #3a3d44 0 50%, #26402c 50% 92%, #4a2426 92%); border-radius:3px; overflow:hidden; }
+  .poziom div { height:100%; width:0; background:var(--ok); }
+  .poziom.cicho div { background:var(--sl); }
+  .poziom.glosno div { background:var(--ak); }
+  .czas { font-variant-numeric:tabular-nums; }
+  .blad { color:var(--ak); }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#4a2426; color:#ffb3b5; }
+  .ujecia { font-size:14px; color:var(--sl); display:flex; flex-direction:column; gap:4px; max-height:30vh; overflow-y:auto; }
+  .uj { display:flex; align-items:center; gap:8px; }
+  .uj .opis { flex:1; }
+  .uj.uzywane .opis { color:var(--tx); }
+  .uj button { background:none; border:1px solid var(--lin); color:var(--sl); border-radius:6px; font-size:12px; padding:2px 7px; cursor:pointer; }
+  .uj button:hover { color:var(--tx); }
+  .uj .usun:hover { color:#ffb3b5; border-color:#6a3437; }
+  .uj .kropka { width:14px; height:14px; border-radius:50%; border:2px solid var(--sl); padding:0; }
+  .uj.uzywane .kropka { background:var(--ok); border-color:var(--ok); }
+  [hidden] { display:none !important; }
+  .menu { position:absolute; right:24px; top:50px; background:var(--pan); border:1px solid var(--lin); border-radius:8px; padding:6px; z-index:5; min-width:220px; display:flex; flex-direction:column; }
+  .menu button { background:none; border:none; color:var(--tx); text-align:left; padding:8px 10px; font-size:14px; cursor:pointer; border-radius:6px; }
+  .menu button:hover { background:#24272d; }
+  .menu .wer-app { font-size:11px; color:var(--sl); padding:8px 10px 2px; opacity:.7; }
+  .start { position:fixed; inset:0; z-index:30; background:rgba(10,11,13,.86); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .start .karta { background:var(--pan); border-radius:14px; padding:28px 32px 22px; width:min(480px, 100%); }
+  .start h2 { margin:0 0 14px; font-size:20px; font-weight:600; }
+  .start .pkt { display:flex; align-items:center; gap:14px; padding:11px 0; cursor:pointer; }
+  .start .kolko { width:22px; height:22px; border-radius:50%; border:2px solid var(--sl); flex:none; display:flex; align-items:center; justify-content:center; font-size:13px; color:#06120a; }
+  .start .pkt.on .kolko { background:var(--ok); border-color:var(--ok); }
+  .start .pkt.on .kolko::after { content:"✓"; font-weight:700; }
+  .start .txt { flex:1; font-size:16px; }
+  .start .txt small { display:block; color:var(--sl); font-size:13px; margin-top:2px; }
+  .start .pkt .btn { padding:6px 14px; font-size:14px; }
+  .start .info { padding:11px 0 0 36px; color:var(--sl); }
+  .start .dol { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } .ekran { max-height:45vh; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="wybor" id="wybor" title="Sceny (← → przełącza)"><span class="licz" id="licz">–</span><span class="blok" id="blok"></span><span class="kropka-u" id="uwaga" title="Coś do sprawdzenia: zobacz listę scen" hidden></span><span class="strz">▾</span></button>
+  <div class="lista-seg" id="lista-seg" hidden></div>
+  <button id="sesja" title="Przed nagraniem, dźwięk wideo">⋯</button>
+  <div class="menu" id="menu" hidden>
+    <button data-m="start" id="m-start">Przed nagraniem</button>
+    <button data-m="dzwiek" id="m-dzwiek"></button>
+    <div class="wer-app" id="wer-app"></div>
+  </div>
+</header>
+<main>
+  <div class="ekran" id="ekran">
+    <video id="wideo" playsinline preload="auto"></video>
+    <div class="brak-w" id="brak-w" hidden>brak pliku wideo tej sceny</div>
+    <span class="pauza" id="pauza" hidden>wideo zatrzymane · klik wznawia</span>
+    <span class="wczas" id="wczas" hidden></span>
+  </div>
+  <div class="prawa">
+    <div class="notatka" id="notatka"></div>
+    <div class="tr" id="tr"></div>
+    <div class="ster">
+      <button class="rec" id="rec" title="Nagraj / stop (spacja)"></button>
+      <button class="btn cichy" id="wyrzuc" title="Przerwij i wyrzuć to nagranie (da się cofnąć)" hidden>Wyrzuć</button>
+      <button class="btn" id="odsluch" title="Twoje nagranie razem z wideo sceny" hidden>▶ Odsłuch</button>
+      <button class="btn" id="znowu" hidden>Jeszcze raz</button>
+      <button class="btn cichy" id="usun" title="Usuń to nagranie (da się cofnąć)" hidden>Usuń</button>
+      <button class="btn dalej" id="dalej" hidden>Dalej →</button>
+    </div>
+    <div class="stan"><div class="poziom" id="poziom"><div></div></div><span id="stan"></span>
+      <button class="lnk cicho" id="pokaz-ujecia" hidden></button></div>
+    <div class="ujecia" id="ujecia" hidden></div>
+  </div>
+</main>
+<div class="start" id="start" hidden>
+  <div class="karta">
+    <h2>Przed nagraniem</h2>
+    <div class="pkt" data-p="woda"><span class="kolko"></span><span class="txt">Łyk wody</span></div>
+    <div class="pkt" data-p="rozgrzewka"><span class="kolko"></span><span class="txt">Rozgrzewka · 1 min<small>ziewnij, rozluźnij szczękę i kark · parskanie wargami 20 s · powiedz na głos, o czym jest odcinek</small></span></div>
+    <div class="pkt" data-p="proba"><span class="kolko"></span><span class="txt">Próba mikrofonu<small id="st-proba">5 s, powiedz zdanie trochę głośniej niż zwykle</small></span><button class="btn" id="b-proba">Sprawdź</button></div>
+    <div class="pkt" data-p="tlo"><span class="kolko"></span><span class="txt">Tło · 15 s ciszy<small id="st-tlo">nie ruszaj się, nic nie mów</small></span><button class="btn" id="b-tlo">Nagraj</button></div>
+    <div class="info"><span class="txt" id="st-dzwiek"></span></div>
+    <div class="dol"><button class="lnk cicho" id="b-pomin">Pomiń</button><button class="btn dalej" id="b-zaczynam">Zaczynam</button></div>
+  </div>
+</div>
+<audio id="gracz"></audio>
+<script>
+const SR = 48000;
+const $ = id => document.getElementById(id);
+let D = null, K = [], i = -1, ostatniId = null, kosz = null;
+let nagrywa = false, cel = null, kawalki = [], znaczniki = [], zdarzenia = [], szczyt = 0, ctx = null, wezel = null, strumien = null, start = 0, zegar = null;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const godzina = c => new Date(c * 1000).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+const stan = h => { $('stan').innerHTML = h; };
+function pamiec(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+let dzwiekPamiec = false;
+const dzwiekWideo = () => { const v = pamiec('komentarz-dzwiek'); return v === null ? dzwiekPamiec : v === '1'; };
+
+async function api(url, opcje) {
+  const r = await fetch(url, opcje);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.blad || r.status);
+  if (d.sceny) { D = d; K = d.sceny; }
+  return d;
+}
+async function laduj() {
+  await api('/api/sceny');
+  document.title = 'Komentarz · ' + D.tytul;
+  const p = new URLSearchParams(location.hash.slice(1)).get('s');
+  const j = p ? K.findIndex(k => k.id === p) : K.findIndex(k => !k.nagrane && !k.bez_nagrania);
+  pokaz(j >= 0 ? j : 0);
+}
+
+const wybrane = s => s.ujecia.find(u => u.plik === s.z);
+const uwagiSceny = s => { const u = wybrane(s); return u ? [u.przester && 'przester', u.blad && 'transkrypcja?', !u.liczy && !u.blad && !u.tekst && 'bez mowy?'].filter(Boolean) : []; };
+function postep() {
+  $('uwaga').hidden = !K.some(s => uwagiSceny(s).length);
+  $('sesja').classList.toggle('uwaga', !D.tlo);
+}
+
+// --- wideo sceny: od–do z listy scen; poza nagraniem zwykłe przyciski odtwarzacza ---
+const W = $('wideo');
+const od = () => K[i].od || 0;
+const wSceny = () => W.currentTime - od();
+function ustawWideo(s) {
+  $('pauza').hidden = true;
+  if (!s.wideo) { W.hidden = true; $('brak-w').hidden = false; W.removeAttribute('src'); W.load(); return; }
+  W.hidden = false; $('brak-w').hidden = true;
+  W.muted = false;
+  W.src = '/wideo/' + s.id;
+  W.onloadedmetadata = () => { W.currentTime = s.od || 0; };
+}
+function koniecSceny() { const s = K[i]; return W.ended || (s.do != null && W.currentTime >= s.do - 0.02); }
+W.addEventListener('timeupdate', () => { const s = K[i]; if (s && s.do != null && W.currentTime >= s.do && !W.paused) W.pause(); });
+W.addEventListener('seeking', () => {
+  const s = K[i]; if (!s) return;
+  if (W.currentTime < (s.od || 0) - 0.05) W.currentTime = s.od || 0;
+  else if (s.do != null && W.currentTime > s.do + 0.05) W.currentTime = s.do;
+});
+W.addEventListener('play', () => {   // obejrzenie od nowa po końcu sceny
+  const s = K[i]; if (!nagrywa && s && s.do != null && W.currentTime >= s.do - 0.05) W.currentTime = s.od || 0;
+});
+// zdarzenia w trakcie nagrania: [sekunda nagrania, sekunda sceny, co] -> montaż wie, co było na ekranie
+const tNagr = () => +((performance.now() - start) / 1000).toFixed(2);
+function zdarzenie(co) { zdarzenia.push([tNagr(), +Math.max(0, wSceny()).toFixed(2), co]); }
+let ruszylo = false;
+W.addEventListener('playing', () => { if (nagrywa) { zdarzenie(ruszylo ? 'wznow' : 'start'); ruszylo = true; $('pauza').hidden = true; } });
+W.addEventListener('pause', () => {
+  if (!nagrywa) return;
+  if (koniecSceny()) zdarzenie('koniec'); else { zdarzenie('pauza'); $('pauza').hidden = false; }
+});
+W.addEventListener('click', () => {   // klik = obejrzyj / zatrzymaj; w trakcie nagrania zatrzymuje i wznawia wideo
+  if (plan || cel) return;
+  if (!nagrywa && W.paused) { W.muted = false; W.play(); }
+  else if (W.paused && !koniecSceny()) W.play(); else if (!W.paused) W.pause();
+});
+function czasWideo() {   // czas sceny (nie całego pliku, gdy scena to fragment wspólnego montażu)
+  const s = K[i], e = $('wczas');
+  e.hidden = !s || !s.wideo;
+  if (!e.hidden) e.textContent = (W.paused && !nagrywa && !plan ? '▶ ' : '') + mmss(Math.max(0, wSceny())) + (s.dlugosc_wideo ? ' / ' + mmss(s.dlugosc_wideo) : '');
+}
+for (const z of ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked']) W.addEventListener(z, czasWideo);
+
+function pokaz(n) {
+  if (nagrywa || cel) return;
+  n = Math.max(0, Math.min(K.length - 1, n));
+  const nowy = i !== n;
+  i = n;
+  const s = K[i];
+  if (nowy) { ostatniId = null; kosz = null; $('ujecia').hidden = true; grajStop(); ustawWideo(s); }
+  history.replaceState(null, '', '#s=' + s.id);
+  $('licz').textContent = (i + 1) + '/' + K.length;
+  $('blok').textContent = s.tytul || s.id;
+  $('notatka').innerHTML = esc(s.notatka || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\{(.+?)\}/g, '<span class="wym">($1)</span>');   // {wymowa} jak w trybie skryptu
+  transkrypt(s);
+  czasWideo();
+  postep();
+  przyciski();
+  ujecia();
+}
+
+function transkrypt(s) {   // co powiedział w podejściu, które idzie do filmu
+  const box = $('tr'), u = wybrane(s);
+  if (s.bez_nagrania) { box.innerHTML = '<span class="cicho">Posłuchaj · bez nagrania (oryginalny dźwięk). Klik w wideo albo spacja.</span>'; return; }
+  if (!u) { box.innerHTML = '<span class="cicho">' + (s.wideo ? 'Nagraj: wideo ruszy razem z nagraniem. Mów swobodnie, stop, kiedy skończysz.' : '') + '</span>'; return; }
+  const ile = [s.mowa ? 'mowa ' + mmss(s.mowa[1] - s.mowa[0]) : null, s.dlugosc_wideo ? 'scena ' + mmss(s.dlugosc_wideo) : null].filter(Boolean).join(' · ');
+  box.innerHTML = (ile ? '<span class="ile">' + ile + '</span>' : '') +
+    (u.liczy ? '<span class="cicho">transkrybuję…</span>' : u.blad ? '<span class="cicho">transkrypcja się nie udała</span>'
+      : u.tekst ? esc(u.tekst) : '<span class="cicho">nie słychać mowy</span>');
+}
+
+function przyciski() {
+  const s = K[i], zajety = nagrywa || !!cel;
+  $('rec').hidden = (s.nagrane && !nagrywa) || !!cel || s.bez_nagrania;
+  $('wyrzuc').hidden = !nagrywa;
+  for (const b of ['odsluch', 'znowu', 'dalej']) $(b).hidden = !s.nagrane || zajety;
+  if (s.bez_nagrania) $('dalej').hidden = zajety;
+  $('dalej').hidden = $('dalej').hidden || i === K.length - 1;
+  const ost = ostatniId ? s.ujecia.find(u => u.id === ostatniId) : null;
+  $('usun').hidden = !ost || zajety;
+  $('ekran').classList.toggle('nagr', nagrywa);
+  if (!zajety) {
+    stan(kosz ? kosz.co + ' · <button class="lnk" id="cofnij">Cofnij</button>'
+      : ost ? 'zapisane · ' + mmss(ost.dlugosc || 0) + (ost.liczy ? ' · transkrybuję…' : '') + (ost.przester ? ' · <span class="tag">przester</span> nagraj jeszcze raz, ciszej' : '')
+      : s.nagrane ? 'nagrane' + (wybrane(s).przester ? ' <span class="tag">przester</span>' : '') : '');
+    $('pokaz-ujecia').hidden = !s.ujecia.length;
+    $('pokaz-ujecia').textContent = 'podejścia (' + s.ujecia.length + ') ▾';
+  } else $('pokaz-ujecia').hidden = true;
+}
+$('stan').onclick = e => { if (e.target.id === 'cofnij') cofnij(); };
+
+function ujecia() {   // podejścia sceny: odsłuch, które idzie do filmu, usuń
+  const s = K[i], box = $('ujecia');
+  box.innerHTML = '';
+  [...s.ujecia].reverse().forEach((u, n) => {
+    const r = document.createElement('div'); r.className = 'uj' + (u.uzyte ? ' uzywane' : '');
+    const kr = document.createElement('button'); kr.className = 'kropka'; kr.title = 'To podejście idzie do filmu';
+    kr.onclick = () => wybierz(n === 0 ? null : u.plik);
+    const p = document.createElement('button'); p.textContent = '▶'; p.title = 'Odsłuch z wideo';
+    p.onclick = () => odsluch(u);
+    const o = document.createElement('span'); o.className = 'opis';
+    o.textContent = 'podejście ' + (s.ujecia.length - n) + ' · ' + godzina(u.czas) + (u.dlugosc ? ' · ' + mmss(u.dlugosc) : '') + (n === 0 ? ' · najnowsze' : '');
+    if (u.tekst) o.title = u.tekst;
+    r.append(kr, p, o);
+    if (u.przester) r.insertAdjacentHTML('beforeend', '<span class="tag">przester</span>');
+    const x = document.createElement('button'); x.className = 'usun'; x.textContent = '✕'; x.title = 'Usuń to podejście (da się cofnąć)';
+    x.onclick = () => usun(u.id);
+    if (u.id) r.append(x);
+    box.append(r);
+  });
+}
+$('pokaz-ujecia').onclick = () => { $('ujecia').hidden = !$('ujecia').hidden; };
+async function wybierz(plik) {
+  try { await api('/wybierz', { method: 'POST', body: JSON.stringify({ scena: K[i].id, plik }) }); } catch (e) { stan('<span class="blad">' + esc(e.message) + '</span>'); return; }
+  pokaz(i);
+}
+async function usun(id) {
+  if (nagrywa || cel) return;
+  try { await api('/usun', { method: 'POST', body: JSON.stringify({ scena: K[i].id, id }) }); }
+  catch (e) { stan('<span class="blad">Nie usunięto: ' + esc(e.message) + '</span>'); return; }
+  kosz = { id, co: 'usunięte', ostatni: id === ostatniId };
+  if (id === ostatniId) ostatniId = null;
+  pokaz(i);
+}
+async function cofnij() {
+  if (!kosz || nagrywa || cel) return;
+  const k = kosz;
+  try { await api('/przywroc', { method: 'POST', body: JSON.stringify({ id: k.id }) }); }
+  catch (e) { stan('<span class="blad">Nie przywrócono: ' + esc(e.message) + '</span>'); return; }
+  kosz = null;
+  if (k.ostatni) ostatniId = k.id;
+  pokaz(i);
+}
+
+// lista scen: klik w numer/tytuł u góry
+function listaScen() {
+  const box = $('lista-seg');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.innerHTML = `<div class="gora">nagrane ${K.filter(s => s.nagrane).length} z ${K.filter(s => !s.bez_nagrania).length}</div>`;
+  K.forEach((s, j) => {
+    const b = document.createElement('button'); if (j === i) b.className = 'ten';
+    const u = uwagiSceny(s), w = wybrane(s);
+    const st = s.bez_nagrania ? 'bez nagrania' : !s.wideo && !s.nagrane ? 'brak wideo' : !s.nagrane ? 'do nagrania' : u.length ? u.join(' · ') : '✓ ' + mmss(w.dlugosc || 0);
+    b.innerHTML = `<span class="nr">${j + 1}</span><span class="tem">${esc(s.tytul || s.id)}</span>` +
+      `<span class="st${!s.nagrane ? '' : u.length ? ' uw' : ' ok'}">${esc(st)}</span>`;
+    b.onclick = () => { box.hidden = true; pokaz(j); };
+    box.append(b);
+  });
+  box.hidden = false;
+  const ten = box.querySelector('.ten'); if (ten) ten.scrollIntoView({ block: 'nearest' });
+}
+$('wybor').onclick = e => { e.stopPropagation(); if (!nagrywa && !cel) listaScen(); };
+document.addEventListener('click', e => { if (!e.target.closest('#lista-seg') && !e.target.closest('#wybor')) $('lista-seg').hidden = true; });
+
+// odświeżanie, dopóki transkrypcja w tle liczy
+setInterval(async () => {
+  if (!D || !D.liczy || nagrywa || cel || !$('gracz').paused) return;
+  const otwarte = !$('ujecia').hidden;
+  await api('/api/sceny'); pokaz(i); $('ujecia').hidden = !otwarte;
+}, 3000);
+
+// --- odsłuch: nagranie + wideo sceny w tym samym rytmie co przy nagraniu (start, pauzy, koniec) ---
+let plan = null, rytm = null;
+function grajStop() {
+  const g = $('gracz'); g.onended = null; g.pause(); g.dataset.url = '';
+  if (rytm) { cancelAnimationFrame(rytm); rytm = null; }
+  if (plan) { plan = null; W.pause(); W.muted = false; }
+}
+function odsluch(u) {
+  const g = $('gracz'), s = K[i];
+  u = u || wybrane(s);
+  if (!u) return;
+  if (!g.paused && g.dataset.url === u.plik) { grajStop(); stan('odsłuch zatrzymany'); return; }
+  grajStop();
+  plan = s.wideo ? [...(u.wideo || [])] : [];
+  if (s.wideo) { W.pause(); W.muted = true; W.currentTime = s.od || 0; if (!plan.length) plan = [[0, 0, 'start']]; }
+  g.dataset.url = u.plik;
+  g.src = '/plik/' + u.plik + '?t=' + Date.now();
+  g.onended = () => { grajStop(); stan('odsłuch skończony'); };
+  const krok = () => {
+    while (plan && plan.length && g.currentTime >= plan[0][0]) {
+      const [, t, co] = plan.shift();
+      W.currentTime = (s.od || 0) + t;
+      if (co === 'start' || co === 'wznow') W.play().catch(() => {}); else W.pause();
+    }
+    rytm = requestAnimationFrame(krok);
+  };
+  g.play().then(() => { stan('odsłuch z wideo'); krok(); }).catch(e => stan('<span class="blad">' + esc(e.message) + '</span>'));
+}
+
+// --- mikrofon i nagrywanie (jak w trybie skryptu: 48 kHz, 24 bit, bez obróbki) ---
+async function mikrofon() {
+  if (strumien) return;
+  strumien = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, sampleRate: SR, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  ctx = new AudioContext({ sampleRate: SR });
+  const kod = `class Z extends AudioWorkletProcessor { process(we) { const c = we[0][0]; if (c) this.port.postMessage(c.slice(0)); return true; } }
+               registerProcessor('z', Z);`;
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([kod], { type: 'application/javascript' })));
+  wezel = new AudioWorkletNode(ctx, 'z', { channelCount: 1, channelCountMode: 'explicit' });
+  wezel.port.onmessage = e => {
+    const d = e.data;
+    let m = 0; for (let j = 0; j < d.length; j++) m = Math.max(m, Math.abs(d[j]));
+    const db = m > 0 ? 20 * Math.log10(m) : -60;
+    $('poziom').firstChild.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+    $('poziom').classList.toggle('glosno', m >= 0.89);
+    $('poziom').classList.toggle('cicho', db < -30);
+    if (nagrywa || cel === 'nagranie') { kawalki.push(d); szczyt = Math.max(szczyt, m); }
+  };
+  ctx.createMediaStreamSource(strumien).connect(wezel);
+  const cisza = ctx.createGain(); cisza.gain.value = 0;
+  wezel.connect(cisza).connect(ctx.destination);
+}
+
+async function nagraj() {
+  if (nagrywa) return stop();
+  if (cel || !K.length) return;
+  if (K[i].bez_nagrania) { if (W.paused) { W.muted = false; W.play(); } else W.pause(); return; }   // cytat: spacja = posłuchaj
+  try { await mikrofon(); await ctx.resume(); }
+  catch (e) { stan('<span class="blad">Brak mikrofonu: ' + esc(e.message) + '</span>'); return; }
+  grajStop();
+  const s = K[i];
+  kawalki = []; znaczniki = []; zdarzenia = []; szczyt = 0; kosz = null; ruszylo = false;
+  if (s.wideo) { W.pause(); W.muted = !dzwiekWideo(); W.currentTime = s.od || 0; }
+  nagrywa = true; start = performance.now();
+  $('rec').classList.add('on'); przyciski();
+  if (s.wideo) W.play().catch(() => {});
+  zegar = setInterval(() => {
+    const scena = !s.wideo ? '' : koniecSceny() ? ' · scena się skończyła, mów dalej albo stop' : s.dlugosc_wideo ? ' · scena ' + mmss(Math.max(0, wSceny())) + ' / ' + mmss(s.dlugosc_wideo) : '';
+    stan('<span class="czas">● ' + mmss((performance.now() - start) / 1000) + '</span>' + scena + ' · M = pomyłka' + (znaczniki.length ? ' (' + znaczniki.length + ')' : ''));
+  }, 200);
+}
+function koniecNagrania() {
+  nagrywa = false; clearInterval(zegar);
+  $('rec').classList.remove('on');
+  W.pause(); W.muted = false; $('pauza').hidden = true;
+  return { wav: koduj(kawalki, ctx.sampleRate), opis: { szczyt, znaczniki, wideo: zdarzenia } };
+}
+async function stop() {
+  const s = K[i], { wav, opis } = koniecNagrania();
+  stan('zapisuję…');
+  try {
+    const d = await api('/nagranie/' + s.id, { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': JSON.stringify(opis) } });
+    ostatniId = d.id;
+    pokaz(i);
+  } catch (e) { stan('<span class="blad">Nie zapisano: ' + esc(e.message) + '</span>'); przyciski(); }
+}
+async function wyrzuc() {   // przerwij i wyrzuć: prosto do kosza, „Cofnij” przywraca
+  if (!nagrywa) return;
+  const s = K[i], { wav, opis } = koniecNagrania();
+  stan('wyrzucam…');
+  try {
+    const d = await api('/nagranie/' + s.id, { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': JSON.stringify(Object.assign(opis, { kosz: true })) } });
+    kosz = { id: d.kosz, co: 'wyrzucone', ostatni: true };
+    pokaz(i);
+  } catch (e) { stan('<span class="blad">Nie zapisano: ' + esc(e.message) + '</span>'); przyciski(); }
+}
+function koduj(cz, sr) {   // WAV PCM 24 bit mono
+  let n = 0; for (const c of cz) n += c.length;
+  const b = new ArrayBuffer(44 + n * 3), v = new DataView(b);
+  const s = (o, t) => { for (let j = 0; j < t.length; j++) v.setUint8(o + j, t.charCodeAt(j)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 3, true); s(8, 'WAVE'); s(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 3, true); v.setUint16(32, 3, true); v.setUint16(34, 24, true);
+  s(36, 'data'); v.setUint32(40, n * 3, true);
+  let o = 44;
+  for (const c of cz) for (let j = 0; j < c.length; j++) {
+    let x = Math.max(-1, Math.min(1, c[j]));
+    x = Math.round(x < 0 ? x * 0x800000 : x * 0x7FFFFF);
+    v.setUint8(o, x & 255); v.setUint8(o + 1, (x >> 8) & 255); v.setUint8(o + 2, (x >> 16) & 255); o += 3;
+  }
+  return new Blob([b], { type: 'audio/wav' });
+}
+
+// --- menu ⋯ ---
+const napisDzwiek = () => 'Dźwięk wideo przy nagraniu: ' + (dzwiekWideo() ? 'wł.' : 'wył.');
+$('sesja').onclick = e => {
+  e.stopPropagation();
+  $('m-start').innerHTML = 'Przed nagraniem' + (D.tlo ? '' : ' <span class="kropka-u"></span>');
+  $('m-dzwiek').textContent = napisDzwiek();
+  $('wer-app').textContent = 'nagrywarka v' + D.wersja + ' · komentarz do wideo';
+  $('menu').hidden = !$('menu').hidden;
+};
+document.addEventListener('click', e => { if (!e.target.closest('#menu') && e.target.id !== 'sesja') $('menu').hidden = true; });
+$('menu').onclick = e => {
+  const m = e.target.dataset.m; if (!m) return;
+  $('menu').hidden = true;
+  if (nagrywa || cel) return;
+  if (m === 'start') startPokaz();
+  if (m === 'dzwiek') { if (pamiec('komentarz-dzwiek', dzwiekWideo() ? '0' : '1') === null) dzwiekPamiec = !dzwiekPamiec; stan(napisDzwiek()); }
+};
+
+// --- „Przed nagraniem”: raz dziennie; Pomiń zamyka; potem w menu ⋯ ---
+async function nagrajCzas(sek, napis, pisz) {
+  await mikrofon(); await ctx.resume();
+  kawalki = []; szczyt = 0; cel = 'nagranie'; przyciski();
+  const t0 = performance.now();
+  await new Promise(r => { const iv = setInterval(() => {
+    const zost = sek - (performance.now() - t0) / 1000;
+    pisz('<span class="czas">● ' + napis + ' · ' + Math.max(0, zost).toFixed(0) + ' s</span>');
+    if (zost <= 0) { clearInterval(iv); r(); }
+  }, 100); });
+  cel = null;
+  return koduj(kawalki, ctx.sampleRate);
+}
+async function proba(pisz) {
+  try {
+    const wav = await nagrajCzas(5, 'powiedz zdanie trochę głośniej niż zwykle', pisz);
+    const db = szczyt > 0 ? 20 * Math.log10(szczyt) : -99;
+    const w = szczyt >= 0.99 ? '<span class="tag">przester</span> odsuń się albo ścisz mikrofon'
+      : db < -20 ? 'za cicho: przysuń się albo podgłośnij mikrofon' : 'poziom OK';
+    przyciski(); pisz(w + ' · odsłuch');
+    const g = $('gracz'); g.src = URL.createObjectURL(wav); g.play();
+    return w === 'poziom OK';
+  } catch (e) { cel = null; przyciski(); pisz('<span class="blad">Brak mikrofonu: ' + esc(e.message) + '</span>'); return false; }
+}
+async function tlo(pisz) {
+  try {
+    const wav = await nagrajCzas(15, 'cisza, nie ruszaj się', pisz);
+    await api('/tlo', { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': JSON.stringify({ szczyt }) } });
+    postep(); przyciski(); pisz('tło zapisane');
+    return true;
+  } catch (e) { cel = null; przyciski(); pisz('<span class="blad">Nie zapisano tła: ' + esc(e.message) + '</span>'); return false; }
+}
+const dzis = () => new Date().toLocaleDateString('sv-SE');
+function startLista() { let z = {}; try { z = JSON.parse(pamiec('komentarz-start') || '{}'); } catch (e) {} return z.dzien === dzis() ? z : { dzien: dzis() }; }
+function startPokaz() {
+  const z = startLista();
+  if (D.tlo && !('tlo' in z)) z.tlo = true;
+  document.querySelectorAll('#start .pkt').forEach(p => p.classList.toggle('on', !!z[p.dataset.p]));
+  $('st-tlo').textContent = D.tlo ? 'jest już nagrane · możesz nagrać od nowa' : 'nie ruszaj się, nic nie mów';
+  $('b-tlo').textContent = D.tlo ? 'Od nowa' : 'Nagraj';
+  $('st-dzwiek').innerHTML = dzwiekWideo() ? 'Dźwięk wideo przy nagraniu · wł.<small>tylko w słuchawkach · wyłączysz w ⋯</small>'
+    : 'Dźwięk wideo przy nagraniu · wył.<small>włączysz w ⋯ (tylko w słuchawkach)</small>';
+  $('start').hidden = false;
+}
+function startZaznacz(p, wl) {
+  const z = startLista(); z[p] = wl; pamiec('komentarz-start', JSON.stringify(z));
+  document.querySelector('#start .pkt[data-p="' + p + '"]').classList.toggle('on', wl);
+}
+function startZamknij() { $('start').hidden = true; pamiec('komentarz-start-dzien', dzis()); }
+document.querySelectorAll('#start .pkt').forEach(p => p.onclick = e => { if (!e.target.closest('button')) startZaznacz(p.dataset.p, !p.classList.contains('on')); });
+$('b-proba').onclick = async () => { if (cel || nagrywa) return; if (await proba(h => { $('st-proba').innerHTML = h; })) startZaznacz('proba', true); };
+$('b-tlo').onclick = async () => { if (cel || nagrywa) return; if (await tlo(h => { $('st-tlo').innerHTML = h; })) startZaznacz('tlo', true); };
+$('b-pomin').onclick = startZamknij;
+$('b-zaczynam').onclick = startZamknij;
+
+$('rec').onclick = () => nagraj();
+$('znowu').onclick = () => nagraj();
+$('wyrzuc').onclick = wyrzuc;
+$('usun').onclick = () => ostatniId && usun(ostatniId);
+$('odsluch').onclick = () => odsluch();
+$('dalej').onclick = () => pokaz(i + 1);
+document.addEventListener('keydown', e => {
+  if (!$('start').hidden) { if (e.key === 'Escape') startZamknij(); return; }
+  if (e.key === 'Escape') { $('lista-seg').hidden = true; $('menu').hidden = true; }
+  if (e.repeat || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); nagraj(); }
+  else if (e.code === 'KeyM' && nagrywa) znaczniki.push(tNagr());
+  else if (e.code === 'Enter' && K[i] && (K[i].nagrane || K[i].bez_nagrania) && !nagrywa) pokaz(i + 1);
+  else if (e.code === 'ArrowRight' && !nagrywa) { e.preventDefault(); pokaz(i + 1); }
+  else if (e.code === 'ArrowLeft' && !nagrywa) { e.preventDefault(); pokaz(i - 1); }
+}, true);
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // bez fokusu: spacja nie klika przycisku
+document.addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
+window.addEventListener('hashchange', () => { const j = K.findIndex(k => '#s=' + k.id === location.hash); if (j >= 0 && j !== i) pokaz(j); });
+laduj().then(() => { if (pamiec('komentarz-start-dzien') !== dzis()) startPokaz(); });
+</script>
+</body>
+</html>

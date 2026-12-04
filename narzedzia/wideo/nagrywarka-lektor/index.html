@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nagrywarka lektora</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#111214; --pan:#1b1d21; --tx:#ececec; --sl:#8b9099; --ak:#e5484d; --ok:#3fb950; --lin:#2a2d33; --zl:#d6b36a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--tx); font:16px/1.4 system-ui, "Segoe UI", sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:16px 28px 4px; color:var(--sl); font-size:14px; position:relative; }
+  header .licz { color:var(--tx); font-weight:600; font-variant-numeric:tabular-nums; font-size:18px; }
+  header .blok { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header button, .lnk { background:none; border:1px solid var(--lin); color:var(--sl); border-radius:6px; padding:4px 10px; cursor:pointer; font-size:14px; }
+  header button:hover, .lnk:hover { color:var(--tx); }
+  .lnk.cicho { border:none; padding:2px 4px; }
+  #sesja { margin-left:auto; border:none; font-size:20px; line-height:1; padding:0 10px 8px; position:relative; }
+  #sesja:hover { background:#1b1d21; }
+  #sesja.uwaga::after { content:""; position:absolute; top:2px; right:4px; width:6px; height:6px; border-radius:50%; background:var(--zl); }
+  .kropka-u { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--zl); flex:none; }
+  main { flex:1; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:28px; padding:20px 28px; min-height:0; }
+  .obraz { background:var(--pan); border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; min-height:0; }
+  .obraz img { width:100%; height:100%; object-fit:contain; display:block; }
+  .obraz .opis { padding:28px; color:var(--sl); font-size:18px; text-align:center; }
+  .prawa { display:flex; flex-direction:column; gap:14px; min-height:0; }
+  .ctx { display:flex; gap:10px; align-items:flex-start; color:var(--sl); font-size:15px; }
+  .ctx button { flex:none; }
+  .ctx .t { font-style:italic; }
+  .lista { overflow-y:auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  .zd { position:relative; font-size:clamp(20px, 1.75vw, 28px); line-height:1.35; font-weight:500; color:#a9adb5; padding:6px 96px 6px 0; border-radius:4px; }
+  .brak, .slowa, .zd .znak { white-space:nowrap; }
+  .brak { font-size:11px; font-weight:600; padding:1px 6px; border-radius:4px; background:#2c2f35; color:var(--sl); vertical-align:middle; margin-left:6px; }
+  .ctx { flex-direction:column; gap:6px; }
+  .ctx .rz { display:flex; gap:10px; align-items:flex-start; }
+  .ctx .rz.stare { opacity:.75; font-size:14px; }
+  .ctx .kto { flex:none; width:64px; font-size:12px; color:var(--sl); padding-top:5px; }
+  .ctx .wiecej { align-self:flex-start; background:none; border:none; color:var(--sl); font-size:12px; cursor:pointer; padding:0; }
+  .ctx .wiecej:hover { color:var(--tx); }
+  .wer { font-size:12px; font-weight:600; color:var(--sl); border:1px solid var(--lin); border-radius:10px; padding:0 7px; margin-left:8px; cursor:pointer; vertical-align:middle; background:none; }
+  .wer:hover, .wer.on { color:var(--tx); border-color:var(--sl); }
+  .wersje { display:flex; flex-direction:column; gap:3px; margin:6px 0 2px; font-size:14px; font-weight:400; color:var(--sl); }
+  .wersje .w { display:flex; align-items:center; gap:8px; }
+  .wersje .w.wyb { color:var(--tx); }
+  .wersje button { background:none; border:1px solid var(--lin); color:var(--sl); border-radius:6px; font-size:12px; padding:1px 7px; cursor:pointer; }
+  .wersje button:hover { color:var(--tx); }
+  .wersje .kropka { width:14px; height:14px; border-radius:50%; border:2px solid var(--sl); padding:0; }
+  .wersje .w.wyb .kropka { background:var(--ok); border-color:var(--ok); }
+  .zd.gra { background:#1d2620; }
+  .chip { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.02em; padding:1px 6px; border-radius:4px; background:#1f3260; color:#a9c4ff; vertical-align:middle; margin-left:6px; }
+  .legenda { display:flex; gap:14px; font-size:12px; color:var(--sl); }
+  .legenda i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .lista.dlugi .zd { font-size:clamp(17px, 1.4vw, 22px); padding-top:4px; padding-bottom:4px; }
+  .zd.akt { color:var(--tx); }
+  .zd.wylaczone { opacity:.35; }
+  .zd .t { outline:none; cursor:text; border-radius:4px; }
+  .zd .t[contenteditable="true"] { background:#22252b; color:var(--tx); padding:0 4px; }
+  .zd .t b { color:#fff; text-decoration:underline; text-decoration-color:var(--zl); text-underline-offset:4px; }
+  .zd .t .pz { color:var(--zl); font-weight:400; padding:0 2px; }
+  .zd .t .wym { color:#b4b9c2; font-size:.8em; font-weight:400; }
+  .zd .ton { display:block; color:var(--zl); font-size:13px; font-weight:400; margin-bottom:1px; opacity:.85; }
+  .zd .ton:empty { display:none; }
+  .slowa { font-size:11px; font-weight:600; padding:1px 6px; border-radius:4px; background:#3d3420; color:var(--zl); vertical-align:middle; margin-left:6px; cursor:help; }
+  #dymek { position:fixed; z-index:20; max-width:320px; background:#24272d; border:1px solid var(--lin); border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.45; color:var(--tx); pointer-events:none; }
+  .wybor { background:none; border:none; display:flex; align-items:center; gap:12px; cursor:pointer; padding:2px 6px 2px 0; border-radius:6px; color:var(--sl); font-size:14px; min-width:0; flex:0 1 auto; text-align:left; }
+  .wybor:hover { background:#1b1d21; }
+  .wybor .strz { font-size:11px; }
+  .wybor .blok { flex:0 1 auto; }
+  .lista-seg { position:absolute; left:20px; top:50px; z-index:7; background:var(--pan); border:1px solid var(--lin); border-radius:8px; padding:6px; max-height:70vh; overflow-y:auto; width:min(560px, 90vw); }
+  .lista-seg button { display:flex; gap:10px; width:100%; background:none; border:none; color:var(--tx); text-align:left; padding:7px 10px; border-radius:6px; cursor:pointer; font-size:14px; align-items:baseline; }
+  .lista-seg button:hover, .lista-seg button.ten { background:#24272d; }
+  .lista-seg .nr { color:var(--sl); width:22px; flex:none; font-variant-numeric:tabular-nums; }
+  .lista-seg .tem { flex:1; min-width:0; }
+  .lista-seg .tem small { display:block; color:var(--sl); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lista-seg .st { flex:none; font-size:12px; color:var(--sl); }
+  .lista-seg .st.ok { color:var(--ok); }
+  .lista-seg .st.uw { color:var(--zl); }
+  .lista-seg .gora { font-size:12px; color:var(--sl); padding:4px 10px 6px; }
+  .zd .znak { font-size:12px; font-weight:400; color:var(--sl); margin-left:6px; vertical-align:middle; }
+  .zd .znak.uwaga { color:var(--zl); }
+  .zd .akcje { position:absolute; right:0; top:6px; display:none; gap:4px; align-items:center; }
+  .zd:hover .akcje { display:flex; }
+  .zd .akcje button { background:var(--pan); border:1px solid var(--lin); color:var(--tx); border-radius:6px; font-size:12px; padding:3px 7px; cursor:pointer; }
+  .i { color:var(--sl); font-size:13px; cursor:help; }
+  .ster { margin-top:auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .rec { width:84px; height:84px; border-radius:50%; border:3px solid var(--ak); background:transparent; cursor:pointer; position:relative; flex:none; }
+  .rec::after { content:""; position:absolute; inset:14px; border-radius:50%; background:var(--ak); transition:all .15s; }
+  .rec.on::after { inset:24px; border-radius:6px; }
+  .rec.on { animation:puls 1.2s infinite; }
+  @keyframes puls { 50% { box-shadow:0 0 0 10px rgba(229,72,77,.18); } }
+  .btn { background:var(--pan); border:1px solid var(--lin); color:var(--tx); border-radius:8px; padding:10px 16px; font-size:16px; cursor:pointer; }
+  .btn:hover { border-color:var(--sl); }
+  .btn.dalej { background:var(--ok); border-color:var(--ok); color:#06120a; font-weight:600; }
+  .btn.cichy { background:none; color:var(--sl); }
+  .btn.cichy:hover { color:#ffb3b5; border-color:#6a3437; }
+  #stan .lnk { border:none; padding:0; color:var(--tx); text-decoration:underline; text-decoration-color:var(--sl); text-underline-offset:3px; }
+  .zd .jest { color:var(--ok); font-size:15px; margin-left:6px; vertical-align:middle; }
+  .uj .usun:hover { color:#ffb3b5; border-color:#6a3437; }
+  [hidden] { display:none !important; }
+  .play { background:var(--pan); border:1px solid var(--lin); color:var(--tx); border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:12px; }
+  .stan { color:var(--sl); font-size:14px; min-height:20px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .poziom { width:160px; height:6px; background:linear-gradient(90deg, #3a3d44 0 50%, #26402c 50% 92%, #4a2426 92%); border-radius:3px; overflow:hidden; position:relative; }
+  .poziom div { height:100%; width:0; background:var(--ok); }
+  .poziom.cicho div { background:var(--sl); }
+  .poziom.glosno div { background:var(--ak); }
+  .czas { font-variant-numeric:tabular-nums; }
+  .blad { color:var(--ak); }
+  .ujecia { font-size:14px; color:var(--sl); display:flex; flex-direction:column; gap:4px; max-height:30vh; overflow-y:auto; }
+  .uj { display:flex; align-items:center; gap:8px; }
+  .uj .opis { flex:1; }
+  .uj.uzywane .opis { color:var(--tx); }
+  .uj button { background:none; border:1px solid var(--lin); color:var(--sl); border-radius:6px; font-size:12px; padding:2px 7px; cursor:pointer; }
+  .uj button:hover { color:var(--tx); }
+  .uj .gw.on { color:var(--zl); border-color:var(--zl); }
+  .uj .nazwa { min-width:150px; }
+  .pas { display:flex; gap:2px; }
+  .pas b { width:14px; height:10px; border-radius:2px; background:#24272d; }
+  .pas b.nagr { background:#3a3f48; }
+  .pas b.baza { background:#4e8a5f; }
+  .pas b.pick { background:#5b8def; }
+  .ujecia .tyt { font-size:12px; color:var(--sl); margin-top:6px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; background:#4a2426; color:#ffb3b5; }
+  .menu { position:absolute; right:24px; top:50px; background:var(--pan); border:1px solid var(--lin); border-radius:8px; padding:6px; z-index:5; min-width:200px; display:flex; flex-direction:column; }
+  .menu button { background:none; border:none; color:var(--tx); text-align:left; padding:8px 10px; font-size:14px; cursor:pointer; border-radius:6px; }
+  .menu button:hover { background:#24272d; }
+  .menu .wer-app { font-size:11px; color:var(--sl); padding:8px 10px 2px; opacity:.7; }
+  .wersje .usun:hover { color:#ffb3b5; border-color:#6a3437; }
+  .start { position:fixed; inset:0; z-index:30; background:rgba(10,11,13,.86); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .start .karta { background:var(--pan); border-radius:14px; padding:28px 32px 22px; width:min(480px, 100%); }
+  .start h2 { margin:0 0 14px; font-size:20px; font-weight:600; }
+  .start .pkt { display:flex; align-items:center; gap:14px; padding:11px 0; cursor:pointer; }
+  .start .kolko { width:22px; height:22px; border-radius:50%; border:2px solid var(--sl); flex:none; display:flex; align-items:center; justify-content:center; font-size:13px; color:#06120a; }
+  .start .pkt.on .kolko { background:var(--ok); border-color:var(--ok); }
+  .start .pkt.on .kolko::after { content:"✓"; font-weight:700; }
+  .start .txt { flex:1; font-size:16px; }
+  .start .txt small { display:block; color:var(--sl); font-size:13px; margin-top:2px; }
+  .start .pkt .btn { padding:6px 14px; font-size:14px; }
+  .start .info { padding:11px 0 0 36px; color:var(--sl); }
+  .start .dol { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } .obraz { max-height:40vh; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="wybor" id="wybor" title="Segmenty (← → przełącza)"><span class="licz" id="licz">–</span><span class="blok" id="blok"></span><span class="kropka-u" id="uwaga" title="Coś do sprawdzenia: zobacz listę segmentów" hidden></span><span class="strz">▾</span></button>
+  <div class="lista-seg" id="lista-seg" hidden></div>
+  <button id="sesja" title="Tło, próba mikrofonu, rozgrzewka">⋯</button>
+  <div class="menu" id="menu" hidden>
+    <button data-m="start" id="m-start">Przed nagraniem</button>
+    <button data-m="wzorzec" id="m-wzorzec">▶ Wzorzec</button>
+    <button data-m="rozbieg" id="m-rozbieg">Rozbieg przed nagraniem: wł.</button>
+    <div class="wer-app" id="wer-app"></div>
+  </div>
+</header>
+<main>
+  <div class="obraz" id="obraz"></div>
+  <div class="prawa">
+    <div class="ctx" id="ctx"></div>
+    <div class="lista" id="lista"></div>
+    <div class="ster">
+      <button class="rec" id="rec" title="Nagraj / stop (spacja)"></button>
+      <button class="btn cichy" id="wyrzuc" title="Przerwij i wyrzuć to nagranie (da się cofnąć)" hidden>Wyrzuć</button>
+      <button class="btn" id="odsluch" hidden>▶ Odsłuch</button>
+      <button class="btn" id="znowu" hidden>Jeszcze raz</button>
+      <button class="btn cichy" id="usun" title="Usuń to nagranie (da się cofnąć)" hidden>Usuń</button>
+      <button class="btn dalej" id="dalej" hidden>Dalej →</button>
+    </div>
+    <div class="stan"><div class="poziom" id="poziom"><div></div></div><span id="stan"></span>
+      <button class="lnk cicho" id="pokaz-ujecia" hidden></button></div>
+    <div class="ujecia" id="ujecia" hidden></div>
+  </div>
+</main>
+<div class="start" id="start" hidden>
+  <div class="karta">
+    <h2>Przed nagraniem</h2>
+    <div class="pkt" data-p="woda"><span class="kolko"></span><span class="txt">Łyk wody</span></div>
+    <div class="pkt" data-p="rozgrzewka"><span class="kolko"></span><span class="txt">Rozgrzewka · 1 min<small>ziewnij, rozluźnij szczękę i kark · parskanie wargami 20 s · pierwsze zdanie na głos 2×</small></span></div>
+    <div class="pkt" data-p="proba"><span class="kolko"></span><span class="txt">Próba mikrofonu<small id="st-proba">5 s, powiedz zdanie trochę głośniej niż zwykle</small></span><button class="btn" id="b-proba">Sprawdź</button></div>
+    <div class="pkt" data-p="tlo"><span class="kolko"></span><span class="txt">Tło · 15 s ciszy<small id="st-tlo">nie ruszaj się, nic nie mów</small></span><button class="btn" id="b-tlo">Nagraj</button></div>
+    <div class="info"><span class="txt" id="st-rozbieg"></span></div>
+    <div class="dol"><button class="lnk cicho" id="b-pomin">Pomiń</button><button class="btn dalej" id="b-zaczynam">Zaczynam</button></div>
+  </div>
+</div>
+<audio id="gracz"></audio>
+<div id="dymek" hidden></div>
+<script>
+const SR = 48000;
+const $ = id => document.getElementById(id);
+const PICKUP = 'Pickup: nagrywasz od tego zdania. Najpierw usłyszysz końcówkę poprzedniego zdania (rozbieg), potem nagrywanie rusza samo. Możesz przerwać w dowolnym miejscu. Do filmu idzie najnowsza wersja każdego zdania.';
+let ostatniId = null, kosz = null;   // ostatnie nagranie w tym segmencie; kosz = {id, co} do „Cofnij”
+let kontekstOtwarty = false, rozwiniete = null, D = null, K = [], i = 0, tryb = null, ostatniTryb = null, ostatniPlik = null, edycja = null;
+let nagrywa = false, kawalki = [], znaczniki = [], szczyt = 0, ctx = null, wezel = null, strumien = null, start = 0, zegar = null, cel = null;
+
+async function api(url, opcje) {
+  const r = await fetch(url, opcje);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.blad || r.status);
+  if (d.segmenty) { D = d; K = d.segmenty; }
+  return d;
+}
+
+async function laduj() {
+  await api('/api/segmenty');
+  document.title = 'Nagrywarka · ' + D.tytul;
+  const p = new URLSearchParams(location.hash.slice(1)).get('s');
+  const j = p ? K.findIndex(k => k.id === p) : K.findIndex(k => !k.nagrane);
+  i = -1;
+  pokaz(j >= 0 ? j : 0);
+}
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function znakiHtml(t) {   // **akcent**, / pauza, {wymowa}
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\{(.+?)\}/g, '<span class="wym">($1)</span>')
+    .replace(/(^|\s)\/+(?=\s|$)/g, '$1<span class="pz">/</span>');
+}
+
+function uwagiSeg(s) {   // co w nagranym segmencie wymaga uwagi (pokazuje lista segmentów)
+  if (!s.nagrane) return [];
+  const u = [], ile = f => s.kwestie.filter(f).length;
+  if (s.brak.length) u.push('brak ' + s.brak.length);
+  if (ile(k => k.slowa && k.slowa.length)) u.push('słowa? ' + ile(k => k.slowa && k.slowa.length));
+  if (s.przester) u.push('przester');
+  if (ile(k => k.po_nagraniu)) u.push('zmienione ' + ile(k => k.po_nagraniu));
+  return u;
+}
+function postep() {   // kropka przy tytule = coś do sprawdzenia; kropka przy ⋯ = brak tła
+  $('uwaga').hidden = !K.some(s => uwagiSeg(s).length);
+  $('sesja').classList.toggle('uwaga', !D.tlo);
+}
+
+function zaznacz(n) {   // aktywne zdanie: obraz + wskazówka (najazd myszą jest cichy, działa też w trakcie nagrania)
+  const s = K[i], k = s.kwestie[n];
+  if (!k) return;
+  document.querySelectorAll('.zd').forEach((e, j) => e.classList.toggle('akt', j === n));
+  const o = $('obraz');
+  if (o.dataset.id === k.id) return;
+  o.dataset.id = k.id;
+  o.innerHTML = k.obraz ? `<img src="/obraz/${k.id}" alt="">` : `<div class="opis"></div>`;
+  if (!k.obraz) o.firstChild.textContent = k.opis || 'brak obrazu';
+}
+
+function pokaz(n) {
+  if (nagrywa || cel) return;
+  n = Math.max(0, Math.min(K.length - 1, n));
+  const nowy = i !== n;
+  i = n;
+  const s = K[i];
+  if (nowy) { ostatniTryb = null; ostatniPlik = null; ostatniId = null; kosz = null; rozwiniete = null; $('ujecia').hidden = true; }
+  history.replaceState(null, '', '#s=' + s.id);
+  $('licz').textContent = (i + 1) + '/' + K.length;
+  $('blok').textContent = s.blok;
+  postep();
+  const l = $('lista'), akt = document.querySelector('.zd.akt');
+  const aktN = akt && !nowy ? [...l.children].indexOf(akt) : 0;
+  const przewin = l.scrollTop;
+  l.innerHTML = ''; l.classList.toggle('dlugi', s.kwestie.length > 6);
+  const ost = ostatnie(s);
+  s.kwestie.forEach((k, j) => {
+    const e = document.createElement('div');
+    e.className = 'zd';
+    const ton = document.createElement('div'); ton.className = 'ton'; ton.textContent = k.wskazowka || '';
+    e.append(ton);
+    const t = document.createElement('span'); t.className = 't'; t.innerHTML = znakiHtml(k.czytaj); t.title = 'Kliknij, żeby zmienić tekst';
+    t.onclick = () => edytuj(t, k);
+    e.append(t);
+    if (k.slowa && k.slowa.length) {
+      const sl = document.createElement('span'); sl.className = 'slowa'; sl.textContent = 'słowa?';
+      dymek(sl, 'Możliwe, że w nagraniu brakuje: „' + k.slowa.join('”, „') + '”. Posłuchaj tego zdania (liczba wersji → ▶) albo nagraj pickup.');
+      e.append(sl);
+    }
+    if (ost && ost.zdania && ost.zdania.includes(k.id)) e.insertAdjacentHTML('beforeend', '<span class="jest" title="Słychać w ostatnim nagraniu">✓</span>');
+    if (s.nagrane && !k.z) e.insertAdjacentHTML('beforeend', '<span class="brak" title="Tego zdania nie ma jeszcze w żadnym nagraniu">nie nagrane</span>');
+    if (k.wersje.length > 1 || k.wersje.some(w => w.liczy) || rozwiniete === k.id) {   // kilka wersji: klik rozwija wersje tego zdania
+      const w = document.createElement('button'); w.className = 'wer' + (rozwiniete === k.id ? ' on' : '');
+      w.textContent = k.wersje.some(x => x.liczy) ? '…' : k.wersje.length;
+      w.title = k.wersje.some(x => x.liczy) ? 'Liczę, które zdania są w nowym nagraniu…' : 'Wersje tego zdania';
+      w.onclick = ev => { ev.stopPropagation(); rozwiniete = rozwiniete === k.id ? null : k.id; pokaz(i); };
+      e.append(w);
+    }
+    if (k.po_nagraniu) e.insertAdjacentHTML('beforeend', '<span class="znak uwaga" title="Tekst zmieniony po nagraniu: nagraj pickup od tego zdania">● zmienione</span>');
+    if (rozwiniete === k.id) e.append(listaWersji(s, k));
+    const a = document.createElement('div'); a.className = 'akcje';
+    if (k.zmienione) {
+      const o = document.createElement('button'); o.textContent = '↺'; o.title = 'Przywróć oryginalny tekst';
+      o.onclick = async ev => { ev.stopPropagation(); await api('/tekst', { method: 'POST', body: JSON.stringify({ id: k.id, tekst: null }) }); pokaz(i); };
+      a.append(o);
+    }
+    if (j > 0) {
+      const b = document.createElement('button'); b.textContent = 'Pickup';
+      b.onclick = ev => { ev.stopPropagation(); nagraj({ od: k.id }); };
+      const inf = document.createElement('span'); inf.className = 'i'; inf.textContent = 'ⓘ';
+      dymek(inf, PICKUP);
+      a.append(b, inf);
+    }
+    if (a.children.length) e.append(a);
+    e.onmouseenter = () => zaznacz(j);
+    l.append(e);
+  });
+  l.scrollTop = nowy ? 0 : przewin;
+  $('obraz').dataset.id = '';
+  zaznacz(Math.max(0, Math.min(aktN, s.kwestie.length - 1)));
+  kontekst(s);
+  przyciski();
+  ujecia();
+}
+
+// dymek: zawsze nad wszystkim (nie ucina go przewijana lista)
+function dymek(el, tekst) {
+  const d = $('dymek');
+  const pokazD = () => {
+    d.textContent = tekst; d.hidden = false;
+    const r = el.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
+    d.style.width = w + 'px';
+    d.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px';
+    const h = d.offsetHeight;
+    d.style.top = (r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8) + 'px';
+  };
+  el.addEventListener('mouseenter', pokazD);
+  el.addEventListener('mouseleave', () => { d.hidden = true; });
+  el.addEventListener('click', ev => { ev.stopPropagation(); d.hidden ? pokazD() : (d.hidden = true); });
+}
+document.addEventListener('scroll', () => { $('dymek').hidden = true; }, true);
+
+let rozbiegPamiec = true;
+function rozbiegWl() { try { const v = localStorage.getItem('rozbieg'); return v === null ? true : v === '1'; } catch (e) { return rozbiegPamiec; } }
+
+// lista segmentów: klik w numer/temat u góry
+function listaSegmentow() {
+  const box = $('lista-seg');
+  if (!box.hidden) { box.hidden = true; return; }
+  const gotowe = K.filter(s => s.nagrane && !uwagiSeg(s).length).length;
+  box.innerHTML = `<div class="gora">gotowe ${gotowe} z ${K.length}</div>`;
+  K.forEach((s, j) => {
+    const b = document.createElement('button'); if (j === i) b.className = 'ten';
+    const u = uwagiSeg(s);
+    b.innerHTML = `<span class="nr">${j + 1}</span><span class="tem">${esc(s.blok || s.id)}<small>${esc(czysteZdanie(s.kwestie[0].czytaj))}</small></span>` +
+      `<span class="st${!s.nagrane ? '' : u.length ? ' uw' : ' ok'}">${!s.nagrane ? 'do nagrania' : u.length ? esc(u.join(' · ')) : '✓'}</span>`;
+    b.onclick = () => { box.hidden = true; pokaz(j); };
+    box.append(b);
+  });
+  box.hidden = false;
+  const ten = box.querySelector('.ten'); if (ten) ten.scrollIntoView({ block: 'nearest' });
+}
+const czysteZdanie = t => t.replace(/\*\*/g, '').replace(/\{[^}]*\}/g, '').replace(/\s\/+\s/g, ' ');
+$('wybor').onclick = e => { e.stopPropagation(); if (!nagrywa && !cel) listaSegmentow(); };
+document.addEventListener('click', e => { if (!e.target.closest('#lista-seg') && !e.target.closest('#wybor')) $('lista-seg').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lista-seg').hidden = true; $('dymek').hidden = true; } });
+
+const KTO = { lektorka: 'lektorka', gospodarz: 'Ty', klip: 'klip' };
+function kontekst(s) {   // poprzednie zdanie z odsłuchem; „więcej” rozwija kilka wcześniejszych scen
+  const box = $('ctx'); box.innerHTML = '';
+  const lista = s.wczesniej || [];
+  if (!lista.length) return;
+  const cyt = t => t ? (/^[„"]/.test(t) ? t : '„' + t + '”') : '';
+  const wiersz = (c, stare) => {
+    const r = document.createElement('div'); r.className = 'rz' + (stare ? ' stare' : '');
+    if (c.audio) {
+      const b = document.createElement('button'); b.className = 'play'; b.textContent = '▶'; b.title = 'Odsłuch tej sceny';
+      b.onclick = () => graj('/scena/' + c.nr);
+      r.append(b);
+    } else if (kontekstOtwarty) { const sp = document.createElement('span'); sp.style.cssText = 'flex:none;width:30px'; r.append(sp); }
+    if (kontekstOtwarty) { const k = document.createElement('span'); k.className = 'kto'; k.textContent = KTO[c.glos] || c.glos; r.append(k); }
+    const t = document.createElement('span'); t.className = 't'; t.textContent = cyt(c.tekst) || '(' + (KTO[c.glos] || c.glos) + ')';
+    r.append(t);
+    return r;
+  };
+  if (lista.length > 1) {
+    const w = document.createElement('button'); w.className = 'wiecej';
+    w.textContent = kontekstOtwarty ? 'mniej ▴' : 'więcej kontekstu ▾';
+    w.onclick = () => { kontekstOtwarty = !kontekstOtwarty; kontekst(s); };
+    box.append(w);
+  }
+  if (kontekstOtwarty) lista.slice(0, -1).forEach(c => box.append(wiersz(c, true)));
+  box.append(wiersz(lista[lista.length - 1], false));
+}
+
+// --- edycja tekstu: klik = edycja, zapis sam (po chwili i po wyjściu), Esc = cofnij ---
+function edytuj(t, k) {
+  if (nagrywa || cel || t.isContentEditable) return;
+  edycja = { t, k, przed: k.czytaj, czas: null };
+  t.contentEditable = 'true';
+  t.textContent = k.czytaj;
+  t.focus();
+  document.getSelection().collapse(t.firstChild || t, (t.textContent || '').length);
+  t.oninput = () => { clearTimeout(edycja.czas); edycja.czas = setTimeout(() => zapiszTekst(false), 800); };
+  t.onkeydown = e => {
+    e.stopPropagation();   // Enter/spacja w edycji nie mogą przejść do skrótów strony
+    if (e.key === 'Enter') { e.preventDefault(); t.blur(); }
+    if (e.key === 'Escape') { t.textContent = edycja.przed; t.blur(); }
+  };
+  t.onblur = () => zapiszTekst(true);
+}
+async function zapiszTekst(koniec) {
+  if (!edycja) return;
+  const ed = edycja, { t, k } = ed;
+  clearTimeout(ed.czas);
+  const nowy = t.textContent.replace(/\s+/g, ' ').trim();
+  if (koniec) { t.contentEditable = 'false'; t.oninput = t.onkeydown = t.onblur = null; edycja = null; }
+  if (nowy && nowy !== ed.zapisany && nowy !== k.czytaj) {
+    ed.zapisany = nowy;
+    try { await api('/tekst', { method: 'POST', body: JSON.stringify({ id: k.id, tekst: nowy }) }); } catch (e) { stan('<span class="blad">Nie zapisano tekstu</span>'); }
+  }
+  if (koniec) pokaz(i);
+}
+
+function przyciski() {
+  const s = K[i], zajety = nagrywa || !!cel;
+  $('odsluch').hidden = !s.nagrane || zajety;
+  $('znowu').hidden = !s.nagrane || zajety;
+  $('dalej').hidden = !s.nagrane || zajety;
+  $('rec').hidden = (s.nagrane && !nagrywa) || !!cel;
+  $('wyrzuc').hidden = !nagrywa && cel !== 'rozbieg';
+  $('wyrzuc').textContent = cel === 'rozbieg' ? 'Przerwij' : 'Wyrzuć';
+  const ost = ostatnie(s);
+  $('usun').hidden = !ost || zajety;
+  if (!zajety) {
+    const n = s.ujecia.length;
+    stan(kosz ? kosz.co + ' · <button class="lnk" id="cofnij">Cofnij</button>'
+      : ost ? opisOstatniego(s, ost)
+      : s.nagrane ? 'nagrane' + (s.przester ? ' <span class="tag">przester</span>' : '') : '');
+    $('pokaz-ujecia').hidden = !n;
+    $('pokaz-ujecia').textContent = 'pliki (' + n + ') ▾';
+  } else $('pokaz-ujecia').hidden = true;
+  const od = tryb && tryb.od ? s.kwestie.findIndex(k => k.id === tryb.od) : 0;
+  document.querySelectorAll('.zd').forEach((e, j) => e.classList.toggle('wylaczone', zajety && j < od));
+}
+const stan = h => { $('stan').innerHTML = h; };
+const ostatnie = s => ostatniId ? s.ujecia.find(u => u.id === ostatniId) : null;
+function zakres(nr) {   // [1,2,3,5] -> „1–3, 5”
+  const w = [];
+  nr.forEach(n => { const o = w[w.length - 1]; if (o && n === o[1] + 1) o[1] = n; else w.push([n, n]); });
+  return w.map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
+}
+function opisOstatniego(s, u) {   // co słychać w ostatnim nagraniu (transkrypcja w tle, może się mylić)
+  const prz = u.przester ? ' · <span class="tag">przester</span> nagraj jeszcze raz, ciszej' : '';
+  if (!u.zdania) return 'zapisane' + (u.dlugosc ? ' · ' + Math.round(u.dlugosc) + ' s' : '') + ' · sprawdzam, które zdania słychać…' + prz;
+  if (!u.zdania.length) return 'w tym nagraniu nie rozpoznaję żadnego zdania' + prz;
+  const ids = s.kwestie.map(k => k.id);
+  const nr = u.zdania.map(id => ids.indexOf(id) + 1).filter(n => n > 0).sort((a, b) => a - b);
+  let h = (nr.length === ids.length ? 'słychać wszystkie zdania' : 'słychać ' + (nr.length === 1 ? 'zdanie ' : 'zdania ') + zakres(nr) + ' z ' + ids.length);
+  const b = s.kwestie.findIndex(k => !k.z);
+  if (b >= 0) h += ' · <button class="lnk" data-od="' + s.kwestie[b].id + '">' + (b ? 'Pickup od zdania ' + (b + 1) : 'Nagraj od początku') + '</button>';
+  return h + prz;
+}
+$('stan').onclick = e => {
+  if (e.target.id === 'cofnij') cofnij();
+  else if (e.target.dataset.od) nagraj({ od: e.target.dataset.od === K[i].kwestie[0].id ? null : e.target.dataset.od });
+};
+async function usun(id, co) {
+  if (nagrywa || cel) return;
+  try { await api('/usun', { method: 'POST', body: JSON.stringify({ segment: K[i].id, id }) }); }
+  catch (e) { stan('<span class="blad">Nie usunięto: ' + esc(e.message) + '</span>'); return; }
+  kosz = { id, co: co || 'usunięte', ostatni: id === ostatniId };
+  if (id === ostatniId) { ostatniId = null; ostatniPlik = null; }
+  pokaz(i);
+}
+async function usunWersje(k, w) {   // ✕ przy wersji: ta wersja zdania znika; nagranie bez żadnego zdania idzie do kosza
+  if (nagrywa || cel) return;
+  let d;
+  try { d = await api('/usun-wersje', { method: 'POST', body: JSON.stringify({ segment: K[i].id, id: w.id, zdanie: k.id }) }); }
+  catch (e) { stan('<span class="blad">Nie usunięto: ' + esc(e.message) + '</span>'); return; }
+  kosz = { id: w.id, zdanie: k.id, co: d.co === 'plik' ? 'wersja usunięta (nagranie poszło do kosza)' : 'wersja usunięta', ostatni: false };
+  if (d.co === 'plik' && w.id === ostatniId) { ostatniId = null; ostatniPlik = null; kosz.ostatni = true; }
+  pokaz(i);
+}
+async function cofnij() {
+  if (!kosz || nagrywa || cel) return;
+  const k = kosz;
+  try {
+    if (k.zdanie) await api('/przywroc-wersje', { method: 'POST', body: JSON.stringify({ segment: K[i].id, id: k.id, zdanie: k.zdanie }) });
+    else await api('/przywroc', { method: 'POST', body: JSON.stringify({ id: k.id }) });
+  }
+  catch (e) { stan('<span class="blad">Nie przywrócono: ' + esc(e.message) + '</span>'); return; }
+  kosz = null;
+  if (k.ostatni) { ostatniId = k.id; ostatniPlik = null; }
+  pokaz(i);
+}
+
+// --- ujęcia: odsłuch, „użyj”, wzorzec ---
+function opisUjecia(u) {
+  const g = new Date(u.czas * 1000).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  return (u.od ? 'od ' + u.od : 'całość') + ' · ' + g + (u.dlugosc ? ' · ' + Math.round(u.dlugosc) + ' s' : '');
+}
+function nazwaUjecia(s, u) {
+  return u.od ? 'Pickup od zdania ' + (s.kwestie.findIndex(k => k.id === u.od) + 1) : 'Od początku';
+}
+const godzina = c => new Date(c * 1000).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+function listaWersji(s, k) {   // wersje jednego zdania: odsłuch i wybór tej, która idzie do filmu
+  const box = document.createElement('div'); box.className = 'wersje';
+  box.onclick = ev => ev.stopPropagation();
+  k.wersje.forEach((w, n) => {
+    const r = document.createElement('div'); r.className = 'w' + (w.plik === k.z ? ' wyb' : '');
+    const kr = document.createElement('button'); kr.className = 'kropka'; kr.title = 'Ta wersja idzie do filmu';
+    kr.onclick = () => wybierz(k.id, n === k.wersje.length - 1 ? null : w.plik);
+    const p = document.createElement('button'); p.textContent = '▶'; p.title = 'Odsłuch tego zdania';
+    p.onclick = () => graj('/zdanie/' + w.plik + '/' + k.id);
+    const o = document.createElement('span');
+    o.textContent = 'wersja ' + (n + 1) + ' · ' + godzina(w.czas) + (n === k.wersje.length - 1 ? ' · najnowsza' : '') + (w.liczy ? ' · liczę…' : '');
+    r.append(kr, p, o);
+    if (w.przester) r.insertAdjacentHTML('beforeend', '<span class="tag">przester</span>');
+    if (!w.liczy && w.id) {
+      const x = document.createElement('button'); x.className = 'usun'; x.textContent = '✕'; x.title = 'Usuń tę wersję zdania (da się cofnąć)';
+      x.onclick = () => usunWersje(k, w);
+      r.append(x);
+    }
+    box.append(r);
+  });
+  return box;
+}
+async function wybierz(id, plik) {
+  await api('/wybierz', { method: 'POST', body: JSON.stringify({ segment: K[i].id, id, plik }) });
+  pokaz(i);
+}
+
+function ujecia() {   // zwinięty spis plików (na wszelki wypadek): odsłuch całego nagrania, wzorzec
+  const s = K[i], box = $('ujecia');
+  box.innerHTML = '';
+  [...s.ujecia].reverse().forEach(u => {
+    const r = document.createElement('div'); r.className = 'uj' + (u.uzyte ? ' uzywane' : '');
+    const p = document.createElement('button'); p.textContent = '▶'; p.title = 'Odsłuch całego pliku'; p.onclick = () => graj('/plik/' + u.plik);
+    const o = document.createElement('span'); o.className = 'opis';
+    o.textContent = nazwaUjecia(s, u) + ' · ' + godzina(u.czas) + (u.dlugosc ? ' · ' + Math.round(u.dlugosc) + ' s' : '') +
+      (u.zdania && !u.zdania.length ? ' · bez rozpoznanych zdań' : u.uzyte ? ' · w filmie' : '');
+    r.append(p, o);
+    if (u.przester) r.insertAdjacentHTML('beforeend', '<span class="tag">przester</span>');
+    const gw = document.createElement('button'); gw.className = 'gw' + (D.wzorzec === u.plik ? ' on' : ''); gw.textContent = '★';
+    gw.title = 'Wzorzec: nagranie do odsłuchu po przerwie, żeby wrócić do tego samego tonu';
+    gw.onclick = async () => { await api('/wzorzec', { method: 'POST', body: JSON.stringify({ plik: D.wzorzec === u.plik ? null : u.plik }) }); ujecia(); };
+    const x = document.createElement('button'); x.className = 'usun'; x.textContent = '✕'; x.title = 'Usuń to nagranie (da się cofnąć)';
+    x.onclick = () => usun(u.id);
+    r.append(gw);
+    if (u.id) r.append(x);
+    box.append(r);
+  });
+}
+
+// odświeżanie, dopóki transkrypcja w tle liczy zdania nowych nagrań
+setInterval(async () => {
+  if (!D || !D.liczy || nagrywa || cel || edycja || !$('gracz').paused) return;
+  const otwarte = !$('ujecia').hidden;
+  await api('/api/segmenty'); pokaz(i); $('ujecia').hidden = !otwarte;
+}, 3000);
+
+// --- odsłuch segmentu tak, jak wejdzie do filmu; podświetla zdanie, które słychać ---
+let mapaOdsluchu = null;
+async function odsluchSegmentu() {
+  const g = $('gracz');
+  if (!g.paused && g.dataset.url === 'zlozony') { g.pause(); return; }
+  stan('składam segment…');
+  const r = await fetch('/zlozony/' + K[i].id);
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    stan((d.blad || 'nie da się złożyć') + ' · gram ostatnie nagranie');
+    graj('/plik/' + (ostatniPlik || (K[i].ujecia.slice(-1)[0] || {}).plik));
+    return;
+  }
+  mapaOdsluchu = JSON.parse(r.headers.get('X-Mapa') || '[]');
+  const url = URL.createObjectURL(await r.blob());
+  g.dataset.url = 'zlozony'; g.src = url; g.onended = () => { podswietl(null); stan('odsłuch skończony'); };
+  stan('odsłuch całego segmentu, tak jak w filmie');
+  g.play();
+}
+function podswietl(id) {
+  const s = K[i];
+  document.querySelectorAll('.zd').forEach((e, j) => e.classList.toggle('gra', s.kwestie[j].id === id));
+}
+$('gracz').addEventListener('timeupdate', () => {
+  const g = $('gracz');
+  if (g.dataset.url !== 'zlozony' || !mapaOdsluchu) return;
+  const t = g.currentTime;
+  const z = mapaOdsluchu.find(m => t >= m.od - 0.15 && t <= m.do + 0.3);
+  podswietl(z ? z.id : null);
+  if (z) zaznacz(K[i].kwestie.findIndex(k => k.id === z.id));
+});
+$('gracz').addEventListener('pause', () => { if ($('gracz').dataset.url === 'zlozony') podswietl(null); });
+
+$('pokaz-ujecia').onclick = () => { $('ujecia').hidden = !$('ujecia').hidden; };
+
+function graj(url, potem) {
+  const g = $('gracz');
+  if (!potem && !g.paused && g.dataset.url === url) { g.pause(); return; }
+  g.onended = potem || null;
+  podswietl(null);
+  g.dataset.url = url;
+  g.src = url.startsWith('blob:') ? url : url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+  return g.play();
+}
+
+// --- mikrofon i nagrywanie ---
+async function mikrofon() {
+  if (strumien) return;
+  strumien = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, sampleRate: SR, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  ctx = new AudioContext({ sampleRate: SR });
+  const kod = `class Z extends AudioWorkletProcessor { process(we) { const c = we[0][0]; if (c) this.port.postMessage(c.slice(0)); return true; } }
+               registerProcessor('z', Z);`;
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([kod], { type: 'application/javascript' })));
+  wezel = new AudioWorkletNode(ctx, 'z', { channelCount: 1, channelCountMode: 'explicit' });
+  wezel.port.onmessage = e => {
+    const d = e.data;
+    let m = 0; for (let j = 0; j < d.length; j++) m = Math.max(m, Math.abs(d[j]));
+    const db = m > 0 ? 20 * Math.log10(m) : -60;            // skala -60..0 dBFS; zielona strefa -30..-5
+    $('poziom').firstChild.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+    $('poziom').classList.toggle('glosno', m >= 0.89);
+    $('poziom').classList.toggle('cicho', db < -30);
+    if (nagrywa || cel === 'nagranie') { kawalki.push(d); szczyt = Math.max(szczyt, m); }
+  };
+  ctx.createMediaStreamSource(strumien).connect(wezel);
+  const cisza = ctx.createGain(); cisza.gain.value = 0;   // worklet musi być podłączony do wyjścia, żeby działał
+  wezel.connect(cisza).connect(ctx.destination);
+}
+
+function przerwijRozbieg() {
+  const g = $('gracz'); g.onended = null; g.pause();
+  cel = null; tryb = null; przyciski(); stan('rozbieg przerwany');
+}
+async function nagraj(t) {
+  if (nagrywa) return stop();
+  if (cel === 'rozbieg') return przerwijRozbieg();
+  if (cel || edycja) return;
+  t = t || { od: null };
+  try { await mikrofon(); await ctx.resume(); }
+  catch (e) { stan('<span class="blad">Brak mikrofonu: ' + esc(e.message) + '</span>'); return; }
+  tryb = t; ostatniTryb = t;
+  const g = $('gracz'); g.pause();
+  // rozbieg: pickup = końcówka poprzedniego zdania, od początku = końcówka poprzedniej sceny; potem nagrywanie rusza samo
+  const adres = t.od ? '/rozbieg/' + K[i].id + '/' + t.od : rozbiegWl() ? '/rozbieg/' + K[i].id : null;
+  if (adres) {
+    const r = await fetch(adres);
+    if (r.ok) {
+      cel = 'rozbieg'; przyciski(); stan('rozbieg… potem mów' + (t.od ? ' od zaznaczonego zdania' : ''));
+      const url = URL.createObjectURL(await r.blob());
+      g.onended = () => { URL.revokeObjectURL(url); g.onended = null; cel = null; ruszaj(); };
+      g.src = url; g.play();
+      return;
+    }
+  }
+  ruszaj();
+}
+function ruszaj() {
+  kawalki = []; znaczniki = []; szczyt = 0; nagrywa = true; start = performance.now(); kosz = null;
+  $('rec').classList.add('on'); przyciski();
+  const od = tryb.od ? ' · od ' + tryb.od : '';
+  zegar = setInterval(() => {
+    stan('<span class="czas">● ' + ((performance.now() - start) / 1000).toFixed(1) + ' s' + od + '</span>' +
+      ' · M = pomyłka' + (znaczniki.length ? ' (' + znaczniki.length + ')' : ''));
+  }, 100);
+}
+
+async function stop() {
+  nagrywa = false; clearInterval(zegar);
+  $('rec').classList.remove('on');
+  const s = K[i], t = tryb;
+  const wav = koduj(kawalki, ctx.sampleRate);
+  stan('zapisuję…');
+  try {
+    const opis = JSON.stringify({ od: t.od, szczyt, znaczniki });
+    const d = await api('/nagranie/' + s.id, { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': opis } });
+    ostatniPlik = d.plik; ostatniId = d.id; tryb = null;
+    pokaz(i);
+  } catch (e) {
+    tryb = null;
+    stan('<span class="blad">Nie zapisano: ' + esc(e.message) + '</span>');
+    przyciski();
+  }
+}
+
+async function wyrzuc() {   // przerwij i wyrzuć: ujęcie idzie prosto do kosza, „Cofnij” je przywraca
+  if (!nagrywa) return;
+  nagrywa = false; clearInterval(zegar);
+  $('rec').classList.remove('on');
+  const s = K[i], t = tryb;
+  const wav = koduj(kawalki, ctx.sampleRate);
+  tryb = null;
+  stan('wyrzucam…');
+  try {
+    const opis = JSON.stringify({ od: t.od, szczyt, znaczniki, kosz: true });
+    const d = await api('/nagranie/' + s.id, { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': opis } });
+    kosz = { id: d.kosz, co: 'wyrzucone', ostatni: true };
+    pokaz(i);
+  } catch (e) {
+    stan('<span class="blad">Nie zapisano: ' + esc(e.message) + '</span>');
+    przyciski();
+  }
+}
+
+function koduj(cz, sr) {   // WAV PCM 24 bit mono, bez obróbki
+  let n = 0; for (const c of cz) n += c.length;
+  const b = new ArrayBuffer(44 + n * 3), v = new DataView(b);
+  const s = (o, t) => { for (let j = 0; j < t.length; j++) v.setUint8(o + j, t.charCodeAt(j)); };
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 3, true); s(8, 'WAVE'); s(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 3, true); v.setUint16(32, 3, true); v.setUint16(34, 24, true);
+  s(36, 'data'); v.setUint32(40, n * 3, true);
+  let o = 44;
+  for (const c of cz) for (let j = 0; j < c.length; j++) {
+    let x = Math.max(-1, Math.min(1, c[j]));
+    x = Math.round(x < 0 ? x * 0x800000 : x * 0x7FFFFF);
+    v.setUint8(o, x & 255); v.setUint8(o + 1, (x >> 8) & 255); v.setUint8(o + 2, (x >> 16) & 255); o += 3;
+  }
+  return new Blob([b], { type: 'audio/wav' });
+}
+
+// --- menu ⋯: „Przed nagraniem” (rozgrzewka, próba, tło), wzorzec, rozbieg ---
+$('sesja').onclick = e => {
+  e.stopPropagation();
+  $('m-start').innerHTML = 'Przed nagraniem' + (D.tlo ? '' : ' <span class="kropka-u"></span>');
+  $('wer-app').textContent = 'nagrywarka v' + D.wersja;
+  $('m-wzorzec').hidden = !D.wzorzec;
+  $('m-rozbieg').textContent = 'Rozbieg przed nagraniem: ' + (rozbiegWl() ? 'wł.' : 'wył.');
+  $('menu').hidden = !$('menu').hidden;
+};
+document.addEventListener('click', e => { if (!e.target.closest('#menu') && e.target.id !== 'sesja') $('menu').hidden = true; });
+$('menu').onclick = e => {
+  const m = e.target.dataset.m; if (!m) return;
+  $('menu').hidden = true;
+  if (nagrywa || cel) return;
+  if (m === 'start') startPokaz();
+  if (m === 'wzorzec' && D.wzorzec) graj('/plik/' + D.wzorzec);
+  if (m === 'rozbieg') { try { localStorage.setItem('rozbieg', rozbiegWl() ? '0' : '1'); } catch (e) { rozbiegPamiec = !rozbiegWl(); } stan('rozbieg ' + (rozbiegWl() ? 'włączony' : 'wyłączony')); }
+};
+async function nagrajCzas(sek, napis, pisz) {   // krótkie nagranie poza ujęciami (próba, tło)
+  pisz = pisz || stan;
+  await mikrofon(); await ctx.resume();
+  kawalki = []; szczyt = 0; cel = 'nagranie'; przyciski();
+  const t0 = performance.now();
+  await new Promise(r => { const iv = setInterval(() => {
+    const zost = sek - (performance.now() - t0) / 1000;
+    pisz('<span class="czas">● ' + napis + ' · ' + Math.max(0, zost).toFixed(0) + ' s</span>');
+    if (zost <= 0) { clearInterval(iv); r(); }
+  }, 100); });
+  cel = null;
+  return koduj(kawalki, ctx.sampleRate);
+}
+async function proba(pisz) {
+  pisz = pisz || stan;
+  try {
+    const wav = await nagrajCzas(5, 'powiedz zdanie trochę głośniej niż zwykle', pisz);
+    const db = szczyt > 0 ? 20 * Math.log10(szczyt) : -99;
+    const w = szczyt >= 0.99 ? '<span class="tag">przester</span> odsuń się albo ścisz mikrofon'
+      : db < -20 ? 'za cicho: przysuń się albo podgłośnij mikrofon' : 'poziom OK';
+    przyciski(); pisz(w + ' · odsłuch');
+    graj(URL.createObjectURL(wav));
+    return w === 'poziom OK';
+  } catch (e) { cel = null; przyciski(); pisz('<span class="blad">Brak mikrofonu: ' + esc(e.message) + '</span>'); return false; }
+}
+async function tlo(pisz) {
+  pisz = pisz || stan;
+  try {
+    const wav = await nagrajCzas(15, 'cisza, nie ruszaj się', pisz);
+    await api('/tlo', { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav', 'X-Opis': JSON.stringify({ szczyt }) } });
+    postep(); przyciski(); pisz('tło zapisane');
+    return true;
+  } catch (e) { cel = null; przyciski(); pisz('<span class="blad">Nie zapisano tła: ' + esc(e.message) + '</span>'); return false; }
+}
+$('rec').onclick = () => nagraj();
+$('znowu').onclick = () => nagraj(ostatniTryb || { od: null });
+$('wyrzuc').onclick = () => cel === 'rozbieg' ? przerwijRozbieg() : wyrzuc();
+$('usun').onclick = () => ostatniId && usun(ostatniId);
+$('odsluch').onclick = odsluchSegmentu;
+$('dalej').onclick = () => pokaz(i + 1);
+document.addEventListener('keydown', e => {
+  if (!$('start').hidden) { if (e.key === 'Escape') startZamknij(); return; }
+  if (e.repeat || e.target.isContentEditable || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); nagraj(); }
+  else if (e.code === 'KeyM' && nagrywa) { znaczniki.push(+((performance.now() - start) / 1000).toFixed(2)); }
+  else if (e.code === 'Enter' && K[i] && K[i].nagrane && !nagrywa) pokaz(i + 1);
+  else if (e.code === 'ArrowRight') pokaz(i + 1);
+  else if (e.code === 'ArrowLeft') pokaz(i - 1);
+  else if ((e.code === 'ArrowDown' || e.code === 'ArrowUp') && !nagrywa) {
+    const z = [...document.querySelectorAll('.zd')], a = z.findIndex(x => x.classList.contains('akt'));
+    zaznacz(Math.max(0, Math.min(z.length - 1, a + (e.code === 'ArrowDown' ? 1 : -1)))); e.preventDefault();
+  }
+});
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // bez fokusu: spacja nie klika przycisku
+document.addEventListener('keyup', e => { if (e.code === 'Space' && !e.target.isContentEditable) e.preventDefault(); });
+window.addEventListener('hashchange', () => { const j = K.findIndex(k => '#s=' + k.id === location.hash); if (j >= 0 && j !== i) pokaz(j); });
+// --- „Przed nagraniem”: krótka lista na start sesji (raz dziennie; Pomiń zamyka; potem w menu ⋯) ---
+const dzis = () => new Date().toLocaleDateString('sv-SE');
+function pamiec(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function startLista() { let z = {}; try { z = JSON.parse(pamiec('start-lista') || '{}'); } catch (e) {} return z.dzien === dzis() ? z : { dzien: dzis() }; }
+function startPokaz() {
+  const z = startLista();
+  if (D.tlo && !('tlo' in z)) z.tlo = true;
+  document.querySelectorAll('#start .pkt').forEach(p => p.classList.toggle('on', !!z[p.dataset.p]));
+  $('st-tlo').textContent = D.tlo ? 'jest już nagrane · możesz nagrać od nowa' : 'nie ruszaj się, nic nie mów';
+  $('b-tlo').textContent = D.tlo ? 'Od nowa' : 'Nagraj';
+  $('st-rozbieg').innerHTML = rozbiegWl() ? 'Rozbieg przed nagraniem · wł.<small>końcówka poprzedniej sceny · wyłączysz w ⋯</small>'
+    : 'Rozbieg przed nagraniem · wył.<small>włączysz w ⋯</small>';
+  $('start').hidden = false;
+}
+function startZaznacz(p, wl) {
+  const z = startLista(); z[p] = wl; pamiec('start-lista', JSON.stringify(z));
+  document.querySelector('#start .pkt[data-p="' + p + '"]').classList.toggle('on', wl);
+}
+function startZamknij() { $('start').hidden = true; pamiec('start-dzien', dzis()); }
+document.querySelectorAll('#start .pkt').forEach(p => p.onclick = e => {
+  if (!e.target.closest('button')) startZaznacz(p.dataset.p, !p.classList.contains('on'));
+});
+$('b-proba').onclick = async () => { if (cel || nagrywa) return; if (await proba(h => { $('st-proba').innerHTML = h; })) startZaznacz('proba', true); };
+$('b-tlo').onclick = async () => { if (cel || nagrywa) return; if (await tlo(h => { $('st-tlo').innerHTML = h; })) startZaznacz('tlo', true); };
+$('b-pomin').onclick = startZamknij;
+$('b-zaczynam').onclick = startZamknij;
+laduj().then(() => { if (pamiec('start-dzien') !== dzis()) startPokaz(); });
+</script>
+</body>
+</html>
