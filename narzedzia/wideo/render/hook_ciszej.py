@@ -1,7 +1,7 @@
 """Ścisza muzykę w hooku i w reszcie filmu i podmienia dźwięk w gotowym filmie (obraz bez zmian). Wzór po filmie o GTA 6 (28.11).
 Domyślnie hook -5 dB, reszta -2 dB względem poprzedniego miksu, powrót w 1 s (miks_sciezki.POZIOMY_MUZYKI; zmiana flagą,
 zmienną MUZYKA_*_DB albo polem "miks" w film.json, bez edycji kodu).
-python -I hook_ciszej.py --film <folder filmu> [--hook-db -5] [--reszta-db -2] [--przejscie-s 1] [--plik gta6-film.mp4] [--hook rozdz-Hook/rozdz-Hook.mp4]
+python -I hook_ciszej.py --film <folder filmu> [--hook-db -5] [--reszta-db -2] [--przejscie-s 1] [--plik film.mp4] [--hook rozdz-Hook/rozdz-Hook.mp4]
 Czyta 06-produkcja/film/{glos-i-efekty,muzyka}.wav i plik filmu; stary film zostaje jako <plik>.przed-hook-ciszej."""
 import argparse
 import json

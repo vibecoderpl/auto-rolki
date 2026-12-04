@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Timeline scen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14161a;--p:#1c1f25;--l:#2a2e36;--t:#d9dde3;--m:#8b93a1;--a:#5aa9ff;--w:#ffb454;--r:#ff6b6b;--g:#6fd08c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.35 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+#app > header, #zoomBar, #tools, #osBox{flex:none}
+header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--p);border-bottom:1px solid var(--l);min-height:42px}
+header .tyt{font-weight:600;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .sp{flex:1}
+button,select,input,textarea{font:inherit;color:var(--t)}
+button{background:var(--l);border:1px solid #3a3f4a;border-radius:5px;padding:4px 11px;cursor:pointer}
+button:hover:not(:disabled){background:#363b46}
+button:disabled{opacity:.4;cursor:default}
+button.g{background:#2d5a3d;border-color:#3f7a54}
+button.a{background:#24476e;border-color:#336399}
+#czas{font-variant-numeric:tabular-nums;font-size:15px;min-width:150px;text-align:center}
+#dirty{color:var(--m);min-width:150px}
+#dirty.bl{color:var(--r)}
+#dirty.zp{color:var(--w)}
+#konflikt{display:none;align-items:center;gap:8px;white-space:nowrap;background:#4a1f1f;border:1px solid #ff6b6b;border-radius:5px;padding:3px 8px;color:#ffd6d6}
+#konflikt button{padding:2px 9px}
+#komunikat{color:var(--m);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#komunikat.err{color:var(--r)}
+#pp{display:none;align-items:center;gap:8px}
+#pp .pasek{width:140px;height:8px;background:var(--l);border-radius:4px;overflow:hidden}
+#pp .pasek i{display:block;height:100%;width:0;background:var(--g)}
+#gora{flex:1;min-height:0;display:flex}
+#podgladBox{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:6px;position:relative}
+#wBox{position:relative;display:inline-block;line-height:0}
+#glowne{display:block;max-width:calc(100vw - 360px);max-height:calc(100vh - 42px - 46px - 330px - 78px);background:#000;border-radius:4px}
+#dziuraNak{position:absolute;inset:0;background:#000;display:none;align-items:center;justify-content:center;color:#ffb454;font-size:30px;line-height:normal;border-radius:4px;letter-spacing:2px;border:2px dashed #ff9f4388}
+#dzBox .dz{padding:6px 8px;margin-top:6px;background:#2a2218;border:1px dashed #ff9f43aa;border-radius:5px;cursor:pointer}
+#dzBox .dz:hover{background:#3b3024}
+#dzBox .dz b{color:#ffb454;font-weight:600}
+#dzBox .dz div{color:var(--t);margin-top:2px;word-break:break-word}
+#podWideo{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;border-radius:4px;background:#000}
+#podObraz{display:none;max-width:calc(100vw - 360px);max-height:calc(100vh - 42px - 46px - 330px - 78px);background:#000;border-radius:4px}
+#podInfo{color:var(--m);text-align:center;min-height:18px}
+#podTekst{color:var(--t);text-align:center;min-height:18px;font-style:italic}
+#panel{width:330px;border-left:1px solid var(--l);background:var(--p);padding:10px;overflow:auto;position:relative}
+#panel label{display:block;color:var(--m);margin:10px 0 3px}
+#panel textarea{width:100%;background:var(--bg);border:1px solid var(--l);border-radius:5px;padding:6px;resize:vertical}
+#panel select{width:100%;background:var(--bg);border:1px solid var(--l);border-radius:5px;padding:4px}
+#panel .chk{display:flex;gap:7px;align-items:center;color:var(--t);margin-top:12px}
+#panel .zablok{color:var(--w);margin-top:6px}
+#pTytul{font-weight:600;font-size:14px}
+#pCzas{color:var(--m)}
+#pObraz{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:4px}
+#pObraz img{width:64px;height:36px;object-fit:cover;border-radius:3px;background:#000}
+#pFocRow{display:flex;gap:8px;align-items:center}
+#pFocRow input[type=range]{flex:1}
+#galeria{position:absolute;inset:0;background:var(--p);z-index:5;padding:10px;overflow:auto;display:none}
+#galeria .gt{display:flex;gap:10px;align-items:center;margin-bottom:8px;position:sticky;top:-10px;background:var(--p);padding:4px 0}
+#galeria .siatka{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kafel{background:var(--bg);border:1px solid var(--l);border-radius:5px;padding:4px;cursor:pointer;position:relative}
+.kafel:hover{border-color:var(--a)}
+.kafel.akt{border-color:var(--a)}
+.kafel img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:3px;background:#000}
+.kafel .n{font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kafel .nu{position:absolute;top:6px;right:6px;background:#7a4f10;color:#ffd9a0;font-size:10px;padding:1px 5px;border-radius:8px}
+#osBox{position:relative;flex:none;border-top:1px solid var(--l);background:#101216}
+#os{display:block;width:100%;height:330px}
+#notaPole{display:none;position:fixed;z-index:25;width:250px;height:22px;background:#2b1427;border:1px solid #e86bd0;border-radius:4px;padding:0 6px;font-size:12px}
+#notaNak{position:absolute;left:8px;right:8px;bottom:8px;display:none;background:#5b1f50d9;color:#ffe3f8;padding:6px 10px;border-left:4px solid #e86bd0;border-radius:4px;font-size:15px;line-height:1.3}
+#ntBox .nt{padding:5px 8px;margin-top:6px;background:#241320;border:1px solid #e86bd066;border-radius:5px;cursor:pointer}
+#ntBox .nt:hover,#ntBox .nt.akt{background:#3a1c35;border-color:#e86bd0}
+#ntBox .nt b{color:#f08ddb;font-weight:600;margin-right:6px}
+#tools{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--p);border-top:1px solid var(--l);min-height:46px;flex-wrap:wrap}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 8px;min-width:54px;line-height:1.15;white-space:nowrap}
+#tools button .i{font-size:16px;line-height:18px}
+#tools button .e{font-size:10.5px;color:var(--m)}
+#tools button:disabled{opacity:.28}
+#tools .sep{width:1px;align-self:stretch;background:var(--l);margin:2px 6px}
+#tools .sp{flex:1}
+#tools button.g .e,#tools button.a .e{color:#cfe}
+#menu{position:fixed;display:none;z-index:30;background:var(--p);border:1px solid #3a3f4a;border-radius:6px;padding:4px;min-width:170px;box-shadow:0 6px 20px #000a}
+#menu div{padding:5px 12px;border-radius:4px;cursor:pointer}
+#menu div:hover{background:#2f3541}
+#menu div.off{opacity:.35;pointer-events:none}
+#tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--l);padding:3px 7px;border-radius:4px;font-size:12px;display:none;z-index:9;max-width:320px}
+#pomoc{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+#pomoc div{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:16px 22px;line-height:1.8}
+#pomoc b{display:inline-block;min-width:110px;color:var(--a);font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <span class="tyt" id="nazwaPliku">Timeline scen</span>
+  <span id="dirty">Zapisano</span>
+  <span id="konflikt" title="Ktoś (np. agent) zmienił sceny.json, gdy był otwarty w edytorze">Plik zmieniony poza edytorem <button id="kWczytaj" class="g">Wczytaj z dysku</button><button id="kNadpisz" title="Zapisz moją wersję na dysk, zmiany z dysku przepadną">Nadpisz moją wersją</button></span>
+  <span id="pp"><span class="pasek"><i></i></span><span id="ppTxt"></span><button id="bAnuluj">Anuluj</button></span>
+  <span class="sp"></span>
+  <span id="komunikat"></span>
+  <span id="czas">0:00.000</span>
+  <button id="bPomoc" title="Skróty">?</button>
+</header>
+<div id="gora">
+  <div id="podgladBox">
+    <div id="wBox"><video id="glowne" muted playsinline preload="auto"></video><div id="dziuraNak">dziura</div><video id="podWideo" muted playsinline></video><div id="notaNak"></div></div>
+    <img id="podObraz" alt="">
+    <div id="podInfo"></div>
+    <div id="podTekst"></div>
+  </div>
+  <div id="panel">
+    <div id="pTytul"></div><div id="pCzas"></div>
+    <div id="pTresc">
+      <div class="zablok" id="pZablok" style="display:none">Zablokowana: tylko uwaga</div>
+      <label for="pUwaga" id="pUwagaL">Uwaga</label>
+      <textarea id="pUwaga" rows="3" placeholder="Kliknij moment na osi i pisz: czas dopisze się sam"></textarea>
+      <div id="pGen">
+        <label>Obraz</label>
+        <button id="pObraz"><img alt=""><span></span></button>
+        <label for="pPreset">Preset</label>
+        <select id="pPreset"></select>
+        <label for="pFoc">Fokus Y</label>
+        <div id="pFocRow"><input type="range" id="pFoc" min="0" max="1080" step="1"><span id="pFocV"></span></div>
+      </div>
+      <label class="chk" id="pRozpadL"><input type="checkbox" id="pRozpad"> Rozpad (kropki)</label>
+      <div id="pPrzej" style="display:none;margin-top:6px;font-size:12px">Przejście: wejście <input type="number" id="pWej" min="0" max="3" step="0.05" style="width:56px"> s · wyjście <input type="number" id="pWyj" min="0" max="3" step="0.05" style="width:56px"> s · efekt <select id="pEfekt"><option value="rozpad">rozpad</option><option value="fala">fala</option><option value="rozblysk">rozbłysk</option><option value="przesuw">przesuw</option><option value="skos">skos</option></select> · słowo <input type="number" id="pSlowo" step="0.05" style="width:64px" title="czas słowa klucza (s); pusty = brak"> s</div>
+    </div>
+    <div id="pPusto" style="color:var(--m);margin-top:10px"></div>
+    <details id="ntList" style="margin-top:14px"><summary id="ntSum" style="cursor:pointer;color:#f08ddb">Notatki (0)</summary><div id="ntBox"></div></details>
+    <details id="dzList" style="margin-top:14px"><summary id="dzSum" style="cursor:pointer;color:#ffb454">Dziury do wypełnienia (0)</summary><div id="dzBox"></div></details>
+    <div style="margin-top:14px"><button id="bNieuzyte"></button></div>
+    <div id="galeria">
+      <div class="gt"><button id="gZamknij">Zamknij</button><label style="margin:0;color:var(--t)"><input type="checkbox" id="gNieuzyte"> tylko nieużyte</label></div>
+      <div class="siatka" id="siatka"></div>
+    </div>
+  </div>
+</div>
+<div id="zoomBar" style="flex:none;display:flex;gap:6px;align-items:center;padding:4px 8px;background:#14171c;border-top:1px solid var(--l)">
+  <button id="zMinus" title="Oddal (-)">−</button>
+  <input type="range" id="zSuw" min="0" max="1000" step="1" style="width:220px">
+  <button id="zPlus" title="Przybliż (+)">+</button>
+  <button id="zCalosc" title="Cała oś (0)">Całość</button>
+  <button id="zGlowica" title="Do głowicy (G)">Do głowicy</button>
+  <span id="zOkno" style="color:var(--m);margin-left:8px"></span>
+</div>
+<audio id="audio" preload="auto"></audio>
+<input id="notaPole" type="text" maxlength="200" placeholder="Notatka (Enter = zapisz, Esc = anuluj)">
+<div id="tools">
+  <button id="tCofnij" title="Cofnij (Ctrl+Z)"><span class="i">↶</span><span class="e">Cofnij</span></button>
+  <button id="tPonow" title="Ponów (Ctrl+Y)"><span class="i">↷</span><span class="e">Ponów</span></button>
+  <span class="sep"></span>
+  <button id="tPodziel" title="Podziel w głowicy (S)"><span class="i">✂</span><span class="e">Podziel (S)</span></button>
+  <button id="tUsun" title="Zamień scenę na dziurę (Delete); dziurę usuwa"><span class="i">🗑</span><span class="e">Na dziurę (Del)</span></button>
+  <button id="tUsunLuka" title="Usuń scenę i zamknij lukę (Shift+Delete)"><span class="i">⌫</span><span class="e">Usuń i zamknij (⇧Del)</span></button>
+  <button id="tWstaw" title="Wstaw dziurę 2 s w głowicy (H)"><span class="i">⬚</span><span class="e">Wstaw dziurę (H)</span></button>
+  <button id="tNotatka" title="Dodaj notatkę w głowicy (M)"><span class="i">⚑</span><span class="e">Notatka (M)</span></button>
+  <button id="tDziury" title="Skocz do następnej dziury"><span class="i">◌</span><span class="e">Dziury: 0</span></button>
+  <span class="sep"></span>
+  <button id="tKopiuj" title="Kopiuj (Ctrl+C)"><span class="i">⧉</span><span class="e">Kopiuj</span></button>
+  <button id="tWklej" title="Wklej w głowicy (Ctrl+V)"><span class="i">📋</span><span class="e">Wklej</span></button>
+  <button id="tZamien" title="Zamień dwie zaznaczone (X)"><span class="i">⇄</span><span class="e">Zamień (X)</span></button>
+  <span class="sep"></span>
+  <button id="tPoczatek" title="Do początku sceny"><span class="i">⏮</span><span class="e">Początek</span></button>
+  <button id="tKlatkaW" title="Klatka wstecz (←)"><span class="i">◂</span><span class="e">Klatka</span></button>
+  <button id="tPlay" title="Odtwarzaj / pauza (Spacja)"><span class="i">▶</span><span class="e">Odtwarzaj</span></button>
+  <button id="tKlatkaP" title="Klatka naprzód (→)"><span class="i">▸</span><span class="e">Klatka</span></button>
+  <button id="tNastepna" title="Do następnej sceny"><span class="i">⏭</span><span class="e">Następna</span></button>
+  <span class="sep"></span>
+  <button class="g" id="bZapisz" title="Zapisz (Ctrl+S)"><span class="i">💾</span><span class="e">Zapisz</span></button>
+  <button class="a" id="bPodglad" title="Renderuje wybraną scenę lub głowica ±5 s"><span class="i">🎬</span><span class="e">Podgląd fragmentu</span></button>
+</div>
+<div id="menu"></div>
+<div id="osBox"><canvas id="os"></canvas></div>
+</div>
+<div id="tip"></div>
+<div id="pomoc"><div>
+<b>Spacja</b> odtwarzanie / pauza<br><b>J K L</b> wstecz / stop / naprzód (kilka razy = szybciej)<br>
+<b>← →</b> klatka (Shift = 1 s)<br><b>+ / −</b> zoom, <b>0</b> cała oś, <b>G</b> do głowicy, <b>Ctrl + kółko</b> zoom, kółko = przewijanie<br>
+<b>Klik</b> zaznacz (Shift = wiele)<br><b>Krawędź bloku</b> przeciągnij: zostawia dziurę, <b>Shift</b> = obie sceny razem, <b>Alt</b> = bez przyciągania<br>
+<b>S</b> podziel w głowicy<br><b>Delete</b> scena na dziurę (dziurę usuwa), <b>Shift+Delete</b> usuń i zamknij lukę<br><b>H</b> wstaw dziurę 2 s w głowicy<br><b>M</b> notatka w głowicy (Enter zapis, Esc anuluj; dwuklik = edycja, przeciągnij = przesuń, Delete = usuń)<br><b>X</b> zamień dwie zaznaczone (lub przeciągnij blok na blok)<br>
+<b>Ctrl+C / V</b> kopiuj / wklej w głowicy<br><b>Ctrl+Z / Y</b> cofnij / ponów<br><b>Ctrl+S</b> zapis
+</div></div>
+
+<script>
+//LOGIKA-START
+const MIN = 0.5, EPS = 1e-9;
+const rnd = x => Math.round(x * 1000) / 1000;
+const kopiuj = o => JSON.parse(JSON.stringify(o));
+
+function nowyId(sc) {
+  let m = -1, w = 2;
+  for (const s of sc) { const r = /^s(\d+)$/.exec(s.id || ''); if (r) { m = Math.max(m, +r[1]); w = Math.max(w, r[1].length); } }
+  let n = m + 1, id;
+  do { id = 's' + String(n).padStart(w, '0'); n++; } while (sc.some(s => s.id === id));
+  return id;
+}
+
+// ciągła oś 0..dl, bez dziur i nakładania; zwraca true gdy coś zmieniono
+function normalizuj(sc, dl) {
+  let zm = false;
+  const set = (s, k, v) => { v = rnd(v); if (Math.abs(s[k] - v) > EPS) { s[k] = v; zm = true; } };
+  sc.forEach((s, i) => {
+    set(s, 't0', i === 0 ? 0 : sc[i - 1].t1);
+    if (i === sc.length - 1) set(s, 't1', dl);
+  });
+  return zm;
+}
+
+const jestD = s => !!s && s.typ === 'dziura';
+const MIND = 0.05;
+function nowaDziura(sc, t0, t1, uwaga) { return { id: nowyId(sc), typ: 'dziura', t0, t1, uwaga: uwaga || '', zablokowana: false }; }
+
+// usuwa dziury krótsze niż 0,05 s i skleja sąsiadujące dziury (oś zostaje ciągła)
+function sprzatnij(sc) {
+  let zm = true;
+  while (zm) {
+    zm = false;
+    for (let i = 0; i < sc.length; i++) {
+      const s = sc[i]; if (!jestD(s)) continue;
+      if (s.t1 - s.t0 < MIND - EPS && sc.length > 1) {
+        if (i > 0) sc[i - 1].t1 = s.t1; else sc[1].t0 = s.t0;
+        sc.splice(i, 1); zm = true; break;
+      }
+      const n = sc[i + 1];
+      if (jestD(n)) {
+        s.t1 = n.t1;
+        if (n.uwaga) s.uwaga = s.uwaga ? s.uwaga + '; ' + n.uwaga : n.uwaga;
+        sc.splice(i + 1, 1); zm = true; break;
+      }
+    }
+  }
+}
+
+// granica g|g+1. ripple=true: obie sceny przesuwają się razem; inaczej krawędź zostawia dziurę (jak w CapCut)
+function trim(sc, g, t, ripple) {
+  const a = sc[g], b = sc[g + 1];
+  if (!a || !b) return { blad: 'Brak granicy' };
+  if (a.zablokowana || b.zablokowana) return { blad: 'Scena zablokowana' };
+  const T0 = a.t1; t = rnd(t);
+  if (ripple || jestD(a) || jestD(b)) {
+    const lo = rnd(jestD(a) ? a.t0 : a.t0 + MIN), hi = rnd(jestD(b) ? b.t1 : b.t1 - MIN);
+    t = rnd(Math.min(Math.max(t, lo), hi));
+    if (jestD(a) && t - a.t0 < MIND) t = a.t0;           // dziura znika
+    if (jestD(b) && b.t1 - t < MIND) t = b.t1;
+    if (t === T0) return { ok: true, zmiana: false };
+    a.t1 = t; b.t0 = t;
+    sprzatnij(sc);
+    return { ok: true, zmiana: true };
+  }
+  if (t < T0 - EPS) {                                    // skracanie lewej sceny: dziura po jej prawej stronie
+    t = rnd(Math.max(t, rnd(a.t0 + MIN)));
+    if (T0 - t < MIND) return { ok: true, zmiana: false };
+    a.t1 = t; sc.splice(g + 1, 0, nowaDziura(sc, t, T0));
+    return { ok: true, zmiana: true, dziura: true };
+  }
+  if (t > T0 + EPS) {                                    // opóźnianie początku prawej sceny
+    t = rnd(Math.min(t, rnd(b.t1 - MIN)));
+    if (t - T0 < MIND) return { ok: true, zmiana: false };
+    b.t0 = t; sc.splice(g + 1, 0, nowaDziura(sc, T0, t));
+    return { ok: true, zmiana: true, dziura: true };
+  }
+  return { ok: true, zmiana: false };
+}
+const ruchGranicy = (sc, i, t) => trim(sc, i, t, true);
+
+function naDziure(sc, i) {                               // Delete: scena -> dziura, sąsiedzi nietknięci
+  const s = sc[i];
+  if (!s) return { blad: 'Brak sceny' };
+  if (s.zablokowana) return { blad: 'Scena zablokowana' };
+  if (jestD(s)) return { blad: 'To już dziura' };
+  sc[i] = { id: s.id, typ: 'dziura', t0: s.t0, t1: s.t1, uwaga: s.uwaga || '', zablokowana: false };
+  sprzatnij(sc);
+  return { ok: true, id: s.id };
+}
+
+function wstawDziure(sc, t, dl) {
+  const s = sc.find(x => t >= x.t0 && t < x.t1);
+  if (!s) return { blad: 'Brak sceny pod głowicą' };
+  if (jestD(s)) return { blad: 'Głowica jest już w dziurze' };
+  const r = wklej(sc, { typ: 'dziura', uwaga: '', zablokowana: false, t0: 0, t1: dl || 2 }, t);
+  if (r.ok) sprzatnij(sc);
+  return r;
+}
+
+// --- źródło w proxy (zr): zakres [a,b] czasu proxy, z którego gra scena (tylko podgląd na żywo)
+// --- źródło dla silnika (src): zakres [a,b] czasu silnika + okno ruchu kamery [oa,ob] sceny z obrazem.
+//     Przenosi się tak samo jak zr, ale NIE zeruje się przy nowym proxy, więc render = podgląd.
+const sygn = s => JSON.stringify([s.typ, s.k, s.obraz, s.preset, s.foc_y, s.extra, s.rozpad]);
+const wejDl = s => s.rozpad ? Math.max(0, s.wej ?? 0.8) : 0, wyjDl = s => s.rozpad ? Math.max(0, s.wyj ?? 0.8) : 0;
+const czyZakres = z => !!z && typeof z.a === 'number' && typeof z.b === 'number';
+function srcInit(sc) {                       // przed zrInit: stare pliki bez src biorą je z zr (zr = czas silnika)
+  for (const s of sc) {
+    if (s.typ === 'dziura') { delete s.src; continue; }
+    if (!czyZakres(s.src)) { const z = czyZakres(s.zr) ? s.zr : {a: s.t0, b: s.t1}; s.src = {a: z.a, b: z.b}; }
+    if (typeof s.src.oa !== 'number' || typeof s.src.ob !== 'number') { s.src.oa = s.src.a; s.src.ob = s.src.b; }
+  }
+}
+function srcNowe(s) { s.src = {a: s.t0, b: s.t1, oa: s.t0, ob: s.t1}; }   // nowa treść sceny: silnik liczy ją od zera
+function zrInit(sc, reset) {
+  for (const s of sc) {
+    if (s.typ === 'dziura') { delete s.zr; continue; }
+    if (reset || !czyZakres(s.zr)) s.zr = {a: s.t0, b: s.t1, k: reset ? sygn(s) : 'nowa'};   // 'nowa': proxy jej nie zna
+  }
+}
+function rozetnijZr(s, off, pole = 'zr') {       // podział proporcjonalny: źródło rozciąga się na całą scenę
+  const z = s[pole]; if (!z) return [null, null];
+  const f = Math.min(1, Math.max(0, off / Math.max(s.t1 - s.t0, 1e-6)));
+  const m = Math.round((z.a + (z.b - z.a) * f) * 1e6) / 1e6;
+  return [{...z, b: m}, {...z, a: m}];
+}
+// klucz renderu: wszystko, od czego zależy wygląd sceny w renderze (bez uwagi i bez zr, które dotyczy tylko proxy)
+const kluczRenderu = s => JSON.stringify([s.typ, s.k || null, s.obraz || null, s.preset || null, s.foc_y ?? null, s.extra || null, !!s.rozpad, wejDl(s), wyjDl(s), s.przejscie || null, s.slowo ?? null,
+  s.t0, s.t1, s.src ? [s.src.a, s.src.b, s.src.oa ?? null, s.src.ob ?? null] : null]);
+// proxy pokazuje scenę dokładnie: to samo miejsce, ta sama długość i treść co w chwili renderu proxy
+const dokladna = s => s.typ !== 'dziura' && !!s.zr && Math.abs(s.zr.a - s.t0) < 1e-3 && Math.abs(s.zr.b - s.t1) < 1e-3 && s.zr.k === sygn(s);
+function rozetnijZrodla(s, off) {            // zr i src dzielą się w tym samym miejscu
+  const [z1, z2] = rozetnijZr(s, off, 'zr'), [s1, s2] = rozetnijZr(s, off, 'src');
+  return [{zr: z1, src: s1}, {zr: z2, src: s2}];
+}
+function ustawZrodla(s, q) { for (const k of ['zr', 'src']) { if (q[k]) s[k] = q[k]; else delete s[k]; } }
+// czas wideo (proxy) dla czasu piosenki T: źródło zr rozciągnięte na całą scenę (skrócona = szybciej, dłuższa = wolniej)
+function czasWidea(sc, T, fps) {
+  let i = sc.findIndex(s => T >= s.t0 && T < s.t1); if (i < 0) i = T >= sc[sc.length - 1].t1 ? sc.length - 1 : 0;
+  const s = sc[i], z = s.zr || {a: s.t0, b: s.t1};
+  if (s.typ === 'dziura') return {i, dziura: true, cel: 0, max: 0, raw: 0, tempo: 1};
+  const tempo = (z.b - z.a) / Math.max(s.t1 - s.t0, 1e-6);
+  const max = Math.max(z.a, z.b - 1 / fps), raw = z.a + (T - s.t0) * tempo;
+  return {i, cel: Math.min(Math.max(raw, z.a), max), max, raw, tempo};
+}
+
+// --- notatki na osi (czas bezwzględny, niezależne od scen)
+const przytnijT = (t, dl) => Math.min(Math.max(rnd(t), 0), dl);
+function nowyIdN(n) {
+  let m = 0;
+  for (const x of n) { const r = /^n(\d+)$/.exec(x.id || ''); if (r) m = Math.max(m, +r[1]); }
+  let k = m + 1, id;
+  do { id = 'n' + String(k).padStart(2, '0'); k++; } while (n.some(x => x.id === id));
+  return id;
+}
+const sortN = n => n.sort((a, b) => a.t - b.t);
+function dodajNotatke(n, t, tekst, dl) {
+  const x = { id: nowyIdN(n), t: przytnijT(t, dl), tekst: tekst || '' };
+  n.push(x); sortN(n); return x;
+}
+function edytujNotatke(n, id, tekst) {
+  const x = n.find(q => q.id === id); if (!x) return { blad: 'Brak notatki' };
+  x.tekst = tekst; return { ok: true };
+}
+function przesunNotatke(n, id, t, dl) {
+  const x = n.find(q => q.id === id); if (!x) return { blad: 'Brak notatki' };
+  x.t = przytnijT(t, dl); sortN(n); return { ok: true };
+}
+function usunNotatke(n, id) {
+  const i = n.findIndex(q => q.id === id); if (i < 0) return { blad: 'Brak notatki' };
+  n.splice(i, 1); return { ok: true };
+}
+// historia: wspólna dla scen i notatek (migawki tekstowe)
+function histCommit(h, s) { if (s === h.cur) return false; h.undo.push(h.cur); h.cur = s; h.redo = []; return true; }
+function histUndo(h) { if (!h.undo.length) return null; h.redo.push(h.cur); h.cur = h.undo.pop(); return h.cur; }
+function histRedo(h) { if (!h.redo.length) return null; h.undo.push(h.cur); h.cur = h.redo.pop(); return h.cur; }
+
+function podziel(sc, i, t) {
+  const s = sc[i];
+  if (!s) return { blad: 'Brak sceny' };
+  if (s.zablokowana) return { blad: 'Scena zablokowana' };
+  if (jestD(s)) return { blad: 'Dziury nie dzieli się' };
+  t = rnd(t);
+  if (t < s.t0 + MIN - EPS || t > s.t1 - MIN + EPS) return { blad: 'Za blisko krawędzi (min. 0,5 s)' };
+  const n = kopiuj(s); n.id = nowyId(sc); n.zablokowana = false;
+  const [q1, q2] = rozetnijZrodla(s, t - s.t0);
+  n.t0 = t; n.t1 = s.t1; s.t1 = t;
+  ustawZrodla(s, q1); ustawZrodla(n, q2);
+  sc.splice(i + 1, 0, n);
+  return { ok: true, id: n.id };
+}
+
+function usun(sc, i) {
+  const s = sc[i];
+  if (!s) return { blad: 'Brak sceny' };
+  if (s.zablokowana) return { blad: 'Scena zablokowana' };
+  if (sc.length < 2) return { blad: 'To jedyna scena' };
+  const p = sc[i - 1], n = sc[i + 1];
+  if (p && !p.zablokowana) p.t1 = s.t1;
+  else if (n && !n.zablokowana) n.t0 = s.t0;
+  else return { blad: 'Sąsiedzi zablokowani, nie da się zamknąć luki' };
+  sc.splice(i, 1);
+  sprzatnij(sc);
+  return { ok: true };
+}
+
+function wklej(sc, kop, t) {
+  t = rnd(t);
+  let j = sc.findIndex(s => t >= s.t0 && t < s.t1);
+  if (j < 0) j = t >= sc[sc.length - 1].t1 ? sc.length - 1 : 0;
+  const s = sc[j];
+  if (s.zablokowana) return { blad: 'Scena pod głowicą jest zablokowana' };
+  if (jestD(s) && s.t1 - s.t0 < MIN - EPS) return { blad: 'Dziura jest za krótka (min. 0,5 s)' };
+  const L = Math.max(MIN, rnd(kop.t1 - kop.t0));
+  const koniec = s.t1, orig = kopiuj(s);
+  let a = t;
+  if (a - s.t0 < MIN - EPS) a = s.t0;
+  else if (koniec - a < MIN - EPS) { a = rnd(koniec - MIN); if (a - s.t0 < MIN - EPS) a = s.t0; }
+  let b = Math.min(rnd(a + L), koniec);
+  if (koniec - b < MIN - EPS) b = koniec;
+  const n = kopiuj(kop); n.id = nowyId(sc); n.zablokowana = false; n.t0 = a; n.t1 = b;
+  const czesci = [];
+  if (a > s.t0 + EPS) { s.t1 = a; ustawZrodla(s, rozetnijZrodla(orig, a - orig.t0)[0]); czesci.push(s); }
+  czesci.push(n);
+  if (b < koniec - EPS) {
+    const r = kopiuj(s); r.id = nowyId([...sc, n]); r.zablokowana = false; r.t0 = b; r.t1 = koniec;
+    ustawZrodla(r, rozetnijZrodla(orig, b - orig.t0)[1]);
+    czesci.push(r);
+  }
+  sc.splice(j, 1, ...czesci);
+  sprzatnij(sc);
+  return { ok: true, id: n.id };
+}
+
+function zamien(sc, i, j) {                 // bloki zamieniają się miejscami (czasy trwania jadą z blokami)
+  if (i > j) [i, j] = [j, i];
+  if (i === j || !sc[i] || !sc[j]) return { blad: 'Zaznacz dwie różne sceny' };
+  if (sc[i].zablokowana || sc[j].zablokowana) return { blad: 'Scena zablokowana' };
+  const A = sc[i], B = sc[j];
+  const dA = A.t1 - A.t0, dB = B.t1 - B.t0;
+  const srodek = sc.slice(i + 1, j);
+  if (Math.abs(dA - dB) > 1e-6 && srodek.some(s => s.zablokowana)) return { blad: 'Między nimi jest zablokowana scena' };
+  const start = A.t0, koniec = B.t1;
+  const nowe = [B, ...srodek, A];
+  const dl = nowe.map(s => s.t1 - s.t0);
+  let t = start;
+  nowe.forEach((s, k) => { s.t0 = rnd(t); t += dl[k]; s.t1 = k === nowe.length - 1 ? koniec : rnd(t); });
+  sc.splice(i, j - i + 1, ...nowe);
+  sprzatnij(sc);
+  return { ok: true };
+}
+//LOGIKA-END
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const FPS_DOM = 25;
+let D = null, M = {dropy: [], zdania: [], bity: []}, TEKST = [], OBRAZY = [], FALA = null;
+let sc = [];                    // D.sceny
+let DL = 0, FPS = FPS_DOM;
+let sel = new Set();            // id zaznaczonych
+let T = 0;                      // głowica
+let schowek = null;
+let saved = '', NOT = [], selN = null;
+const HI = {undo: [], redo: [], cur: ''};
+let view = {t0: 0, pps: 10};
+let snapPts = [];
+let PROXY_OK = false;
+let WERSJA = '', konfliktDysk = false;
+let RENDERY = [], BAZA_KL = null, NIEUDANE = {}, JOB = null, ostZmiana = 0;   // gotowe rendery (z serwera), klucze scen przy wczytaniu, bieżący render   // wersja sceny.json, na której pracujemy; konflikt = plik zmieniony poza edytorem
+
+// ---------- komunikaty ----------
+let kmTimer = 0;
+function toast(msg, err) {
+  const k = $('komunikat'); k.textContent = msg; k.className = err ? 'err' : '';
+  clearTimeout(kmTimer); kmTimer = setTimeout(() => k.textContent = '', 5000);
+}
+function fmt(t, ms = true) {
+  t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60;
+  return m + ':' + (ms ? s.toFixed(3).padStart(6, '0') : String(Math.floor(s)).padStart(2, '0'));
+}
+function fmtS(x) { return x.toFixed(2).replace('.', ',') + ' s'; }
+
+// ---------- historia ----------
+function snap() { return JSON.stringify([sc, NOT]); }
+function commit() {
+  ostZmiana = Date.now();
+  const s = snap();
+  if (!histCommit(HI, s)) { odswiezDirty(); odswiezDziury(); odswiezNotatki(); odswiezPodglad(); return; }
+  odswiezDirty(); odswiezDziury(); odswiezNotatki(); odswiezPodglad(); rysuj();
+}
+function ustawZSnap(s) {
+  const q = JSON.parse(s); sc = q[0]; NOT = q[1]; D.sceny = sc; D.notatki = NOT;
+  if (selN && !NOT.some(x => x.id === selN)) selN = null;
+  const ids = new Set(sc.map(x => x.id));
+  sel = new Set([...sel].filter(i => ids.has(i)));
+  odswiezPanel(); odswiezNotatki(); odswiezDirty(); rysuj(); odswiezPodglad();
+}
+function cofnij() { const r = histUndo(HI); if (r === null) return toast('Nic do cofnięcia'); ustawZSnap(r); }
+function ponow() { const r = histRedo(HI); if (r === null) return toast('Nic do ponowienia'); ustawZSnap(r); }
+// ---------- autozapis ----------
+let zapisBlad = '', zapisTrwa = false, zapisTimer = 0, zapisLancuch = Promise.resolve();
+function odswiezDirty() {
+  const d = snap() !== saved, el = $('dirty');
+  $('konflikt').style.display = konfliktDysk ? 'flex' : 'none';
+  if (konfliktDysk) { el.textContent = d ? 'Niezapisane zmiany' : ''; el.className = 'bl'; $('bZapisz').disabled = true; document.title = '! Timeline scen'; return; }
+  if (zapisBlad) { el.textContent = 'Błąd zapisu: ' + zapisBlad; el.className = 'bl'; }
+  else if (d || zapisTrwa) { el.textContent = 'Zapisywanie…'; el.className = 'zp'; }
+  else { el.textContent = 'Zapisano'; el.className = ''; }
+  $('bZapisz').disabled = !d;
+  document.title = (d ? '* ' : '') + 'Timeline scen';
+  if (d && D) planujZapis();
+}
+function planujZapis() {
+  clearTimeout(zapisTimer);
+  zapisTimer = setTimeout(() => {
+    if (drag || poleStan) return planujZapis();          // nie zapisujemy w trakcie przeciągania / wpisywania notatki
+    zapisz(true);
+  }, 1500);
+}
+// zapisy idą jeden po drugim; każdy bierze stan z chwili swojego startu
+function zapisz(auto, nadpisz) {
+  if (!D) return Promise.resolve();
+  clearTimeout(zapisTimer);
+  zapisLancuch = zapisLancuch.then(async () => {
+    if (konfliktDysk && !nadpisz) return;               // nic nie nadpisujemy, dopóki użytkownik nie wybierze
+    const s = snap();
+    if (s === saved && !zapisBlad && !nadpisz) return;
+    zapisTrwa = true; odswiezDirty();
+    try {
+      const q = new URLSearchParams(); if (auto === true) q.set('auto', '1'); if (WERSJA && !nadpisz) q.set('baza', WERSJA);
+      const r = await (await fetch('/api/zapisz?' + q, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...D, sceny: sc, notatki: NOT})})).json();
+      if (r.konflikt) { konfliktDysk = true; toast('Plik zmieniony poza edytorem', true); }
+      else if (!r.ok) throw new Error(r.blad || 'błąd serwera');
+      else { saved = s; zapisBlad = ''; WERSJA = r.wersja || WERSJA; if (nadpisz) konfliktDysk = false; if (auto !== true) toast(r.bez_zmian ? 'Bez zmian' : 'Zapisano'); }
+    } catch (e) { zapisBlad = e.message || String(e); }
+    zapisTrwa = false; odswiezDirty();
+  });
+  return zapisLancuch;
+}
+// plik zmieniony poza edytorem (agent wypełnia dziury): bez naszych zmian wczytujemy po cichu, z nimi pytamy
+let pilnujTrwa = false;
+async function pilnujDysku() {
+  if (!D || pilnujTrwa || zapisTrwa || drag || poleStan || konfliktDysk) return;
+  pilnujTrwa = true;
+  try {
+    const r = await (await fetch('/api/wersja')).json();
+    if (r.wersja && WERSJA && r.wersja !== WERSJA && !zapisTrwa) {
+      if (snap() === saved) { await wczytaj(true); toast('Wczytano zmiany z dysku (plik zmieniony poza edytorem)'); }
+      else { konfliktDysk = true; odswiezDirty(); toast('Plik zmieniony poza edytorem', true); }
+    }
+  } catch (e) {}
+  pilnujTrwa = false;
+}
+setInterval(pilnujDysku, 3000);
+$('kWczytaj').onclick = async () => { konfliktDysk = false; await wczytaj(true); toast('Wczytano wersję z dysku'); };
+$('kNadpisz').onclick = () => zapisz(false, true);
+
+// ---------- ładowanie ----------
+async function wczytaj(przeladuj) {
+  const r = await (await fetch('/api/dane')).json();
+  const widok = przeladuj ? {t0: view.t0, pps: view.pps, T, sel: [...sel], selN} : null;
+  WERSJA = r.wersja || '';
+  D = r.dane; (D.sceny || []).forEach(x => { x.zablokowana = false; }); PROXY_OK = !!r.proxy_ok; M = r.mapa; TEKST = r.tekst; OBRAZY = r.obrazy;
+  sc = D.sceny; FPS = +D.fps || FPS_DOM;
+  $('nazwaPliku').textContent = r.plik;
+  try { FALA = await (await fetch('/api/fala')).json(); } catch (e) { FALA = null; }
+  DL = +D.dlugosc || (FALA && FALA.dlugosc) || (sc.length ? sc[sc.length - 1].t1 : 0);
+  NOT = (Array.isArray(D.notatki) ? D.notatki : []).filter(x => x && typeof x.t === 'number').map(x => ({id: String(x.id), t: x.t, tekst: String(x.tekst || '')}));
+  sortN(NOT); D.notatki = NOT;
+  const raw = kopiuj(sc);
+  const zm = normalizuj(sc, DL);
+  const nowe = D.proxy_wersja !== r.proxy_wersja;     // nowe proxy: zr liczone od nowa
+  srcInit(sc); zrInit(sc, nowe); D.proxy_wersja = r.proxy_wersja;
+  raw.forEach((x, i) => { if (sc[i].zr) x.zr = kopiuj(sc[i].zr); else delete x.zr; });   // src dopisane przy wczytaniu ma się zapisać (autozapis)
+  saved = JSON.stringify([raw, kopiuj(NOT)]);
+  HI.cur = snap();
+  if (przeladuj) { HI.undo = []; HI.redo = []; }     // historia sprzed zmian z dysku mogłaby je skasować
+  if (zm) toast('Wyrównano oś do 0 – ' + DL + ' s (zapisz, aby utrwalić)');
+  snapPts = [...M.dropy.map(d => d.t), ...M.zdania.map(z => z.start), ...M.zdania.map(z => z.end), ...M.bity].filter(x => typeof x === 'number').sort((a, b) => a - b);
+  if (!BAZA_KL) { BAZA_KL = {}; sc.forEach(x => BAZA_KL[x.id] = kluczRenderu(x)); }
+  odswiezRendery();
+  if (widok) {
+    const ids = new Set(sc.map(x => x.id));
+    sel = new Set(widok.sel.filter(i => ids.has(i))); selN = NOT.some(x => x.id === widok.selN) ? widok.selN : null;
+    view.t0 = widok.t0; view.pps = widok.pps; klamrujWidok(); odswiezZoom(); ostPrz = ''; podKlucz = '';
+    odswiezPanel(); odswiezDirty(); rysuj(); odswiezPodglad();
+    return;
+  }
+  ustawZrodlo(!!r.proxy_ok);
+  rozmiar(); view.pps = W / Math.max(DL, 1); view.t0 = 0; zoomOkno(40, 20);
+  odswiezPanel(); odswiezDirty(); rysuj(); odswiezPodglad();
+}
+
+// ---------- widok ----------
+const cv = $('os'), cx = cv.getContext('2d');
+const RUL = 22, WAV = 104, NOTH = 24, LYR = 18, BLK = 144, SCR = 14;
+const Y_W = RUL, Y_N = RUL + WAV, Y_L = Y_N + NOTH, Y_B = Y_L + LYR, Y_S = Y_B + BLK;
+let W = 0, H = 0;
+function ukladPodgladu() {
+  const h = id => { const e = $(id); return e ? e.getBoundingClientRect().height : 0; };
+  const zajete = h('app') ? ['header', 'zoomBar', 'tools', 'osBox'].reduce((a, id) => a + (id === 'header' ? document.querySelector('header').getBoundingClientRect().height : h(id)), 0) : 0;
+  const wolne = Math.max(120, window.innerHeight - zajete - h('podInfo') - h('podTekst') - 30);
+  const szer = Math.max(200, $('podgladBox').clientWidth - 16);
+  for (const id of ['glowne', 'podObraz']) { $(id).style.maxHeight = wolne + 'px'; $(id).style.maxWidth = szer + 'px'; }
+}
+function rozmiar() {
+  const dpr = window.devicePixelRatio || 1;
+  ukladPodgladu();
+  const stareW = W;
+  W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || 330;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // strona wczytana w zwiniętym/niewidocznym oknie (szerokość 0): po pokazaniu wracamy do okna 40 s przy głowicy
+  if (stareW < 50 && W >= 50 && DL) { view.pps = W / 40; view.t0 = Math.max(0, T - 20); }
+  klamrujWidok(); odswiezZoom(); rysuj();
+}
+window.addEventListener('resize', rozmiar);
+const minPps = () => Math.max(W, 1) / Math.max(DL, 1);
+function klamrujWidok() {
+  // okno o zerowej szerokości (karta w tle, zwinięte okno) dawało 0/0 = NaN i pustą oś na stałe
+  if (!(view.pps > 0) || !isFinite(view.pps)) view.pps = Math.max(W, 1) / 40;
+  if (!isFinite(view.t0)) view.t0 = 0;
+  view.pps = Math.min(600, Math.max(minPps(), view.pps));
+  view.t0 = Math.max(0, Math.min(view.t0, DL - W / view.pps));
+}
+function zoomCzynnik(f, tc) {
+  if (tc === undefined) tc = view.t0 + (W / view.pps) / 2;
+  const x = (tc - view.t0) * view.pps;
+  view.pps = Math.min(600, Math.max(minPps(), view.pps * f));
+  view.t0 = tc - x / view.pps; klamrujWidok(); rysuj(); odswiezZoom();
+}
+function zoomOkno(sek, tc) {
+  if (tc === undefined) tc = view.t0 + (W / view.pps) / 2;
+  view.pps = Math.min(600, Math.max(minPps(), W / sek));
+  view.t0 = tc - (W / view.pps) / 2; klamrujWidok(); rysuj(); odswiezZoom();
+}
+function odswiezZoom() {
+  const lo = Math.log(minPps()), hi = Math.log(600);
+  const sw = document.getElementById('zSuw'); if (!sw) return;
+  sw.value = Math.round((Math.log(view.pps) - lo) / (hi - lo) * 1000);
+  document.getElementById('zOkno').textContent = 'widać ' + Math.round(W / view.pps) + ' s';
+}
+const tToX = t => (t - view.t0) * view.pps;
+const xToT = x => x / view.pps + view.t0;
+
+const thumbs = {};
+function getThumbK(s) {                         // scena specjalna: klatka z proxy (środek jej źródła, max 1 s od początku)
+  if (!PROXY_OK || !s.zr) return null;
+  const t = Math.round((s.zr.a + Math.min(1.0, Math.max(0, s.zr.b - s.zr.a) / 2)) * 10) / 10;
+  const u = '/klatka?t=' + t + '&w=192&v=' + encodeURIComponent(D.proxy_wersja || '');
+  let im = thumbs[u];
+  if (!im) { im = thumbs[u] = new Image(); im.onload = () => rysuj(); im.src = u; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function getThumb(n) {
+  let im = thumbs[n];
+  if (!im) { im = thumbs[n] = new Image(); im.onload = () => rysuj(); im.src = '/miniatura/' + encodeURIComponent(n) + '.jpg'; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+
+let need = false;
+function rysuj() { if (!need) { need = true; requestAnimationFrame(() => { need = false; maluj(); }); } }
+
+function zawin(txt, maxW, maxL) {
+  const sz = t => cx.measureText(t).width, out = [];
+  let rest = Array.from(txt);
+  while (rest.length && out.length < maxL) {
+    let n = 0, cur = '';
+    while (n < rest.length && (!n || sz(cur + rest[n]) <= maxW)) { cur += rest[n]; n++; }
+    rest = rest.slice(n); out.push(cur);
+  }
+  if (rest.length) { let l = out[maxL - 1]; while (l.length > 1 && sz(l + '…') > maxW) l = l.slice(0, -1); out[maxL - 1] = l + '…'; }
+  return out;
+}
+const idx = id => sc.findIndex(s => s.id === id);
+const sceneAt = t => { const j = sc.findIndex(s => t >= s.t0 && t < s.t1); return j < 0 ? sc.length - 1 : j; };
+let snapLinia = null, dragSwap = null, hover = null, notRect = [];
+
+function krokLinijki() {
+  const kroki = [0.04, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
+  return kroki.find(k => k * view.pps >= 80) || 300;
+}
+function maluj() {
+  if (!D) return;
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = '#101216'; cx.fillRect(0, 0, W, H);
+  const tL = xToT(0), tR = xToT(W);
+  // linijka
+  cx.fillStyle = '#1a1d23'; cx.fillRect(0, 0, W, RUL);
+  const k = krokLinijki();
+  cx.font = '11px Segoe UI'; cx.textBaseline = 'middle';
+  for (let t = Math.floor(tL / k) * k; t <= tR; t += k) {
+    const x = Math.round(tToX(t)) + .5;
+    cx.strokeStyle = '#4a505c'; cx.beginPath(); cx.moveTo(x, RUL - 8); cx.lineTo(x, RUL); cx.stroke();
+    cx.fillStyle = '#9aa2b0'; cx.fillText(fmt(t, k < 1), x + 3, 9);
+  }
+  // fala
+  cx.fillStyle = '#13161b'; cx.fillRect(0, Y_W, W, WAV);
+  if (FALA) {
+    const N = FALA.punkty.length, mid = Y_W + WAV / 2, amp = WAV / 2 - 3, fd = FALA.dlugosc;
+    cx.fillStyle = '#4d7aa6';
+    for (let x = 0; x < W; x++) {
+      const a = Math.floor(xToT(x) / fd * N), b = Math.max(a + 1, Math.ceil(xToT(x + 1) / fd * N));
+      if (b < 0 || a >= N) continue;
+      let m = 0; for (let i = Math.max(0, a); i < Math.min(N, b); i++) if (FALA.punkty[i] > m) m = FALA.punkty[i];
+      const h = Math.max(1, m * amp);
+      cx.fillRect(x, mid - h, 1, h * 2);
+    }
+  }
+  if (JOB) {
+    const x0 = tToX(JOB.t0), w = Math.max(2, tToX(JOB.t1) - x0);
+    cx.fillStyle = '#2a4a35'; cx.fillRect(x0, Y_W + WAV - 6, w, 5); cx.fillStyle = '#3fbf6a'; cx.fillRect(x0, Y_W + WAV - 6, w * (JOB.postep || 0), 5);
+  }
+  // bity (cienko)
+  if (M.bity.length && view.pps * (DL / M.bity.length) >= 4) {
+    cx.strokeStyle = 'rgba(180,190,205,.22)'; cx.beginPath();
+    for (const b of M.bity) { if (b < tL || b > tR) continue; const x = Math.round(tToX(b)) + .5; cx.moveTo(x, Y_W); cx.lineTo(x, Y_W + WAV); }
+    cx.stroke();
+  }
+  const znaczniki = (alfa, tylkoWyzej) => {
+    cx.lineWidth = 1;
+    for (const z of M.zdania) {
+      if (z.start < tL || z.start > tR) continue;
+      const x = Math.round(tToX(z.start)) + .5;
+      cx.strokeStyle = `rgba(90,200,220,${alfa})`; cx.beginPath(); cx.moveTo(x, Y_W); cx.lineTo(x, tylkoWyzej ? Y_L : Y_S); cx.stroke();
+    }
+    for (const d of M.dropy) {
+      if (d.t < tL || d.t > tR) continue;
+      const x = Math.round(tToX(d.t)) + .5, mocny = d.sila >= 0.9;
+      cx.strokeStyle = mocny ? `rgba(255,120,60,${Math.min(1, alfa + .3)})` : `rgba(255,190,90,${alfa * .8})`;
+      cx.lineWidth = mocny ? 3 : 1.5;
+      cx.beginPath(); cx.moveTo(x, Y_W); cx.lineTo(x, tylkoWyzej ? Y_L : Y_S); cx.stroke();
+      if (mocny) { cx.fillStyle = '#ff783c'; cx.beginPath(); cx.moveTo(x - 5, Y_W); cx.lineTo(x + 5, Y_W); cx.lineTo(x, Y_W + 7); cx.fill(); }
+    }
+    cx.lineWidth = 1;
+  };
+  znaczniki(.85, true);
+  // pasek notatek
+  cx.fillStyle = '#181320'; cx.fillRect(0, Y_N, W, NOTH);
+  notRect = [];
+  cx.font = '11px Segoe UI'; cx.textBaseline = 'middle';
+  NOT.forEach((n, k) => {
+    const x = Math.round(tToX(n.t)) + .5;
+    if (x < -300 || x > W + 4) return;
+    const sl = n.id === selN, nx = NOT[k + 1];
+    const maxW = Math.max(16, Math.min(220, (nx ? tToX(nx.t) : W + 220) - x - 8));
+    const lab = zawin(n.tekst || '(pusta)', maxW - 10, 1)[0];
+    const w = Math.min(maxW, cx.measureText(lab).width + 10);
+    cx.strokeStyle = sl ? '#ffd0f4' : 'rgba(232,107,208,.55)'; cx.lineWidth = sl ? 2 : 1;
+    cx.beginPath(); cx.moveTo(x, Y_W); cx.lineTo(x, Y_N + NOTH); cx.stroke(); cx.lineWidth = 1;
+    cx.fillStyle = sl ? '#b2429f' : '#6d2a62'; cx.fillRect(x, Y_N + 3, w, NOTH - 6);
+    cx.save(); cx.beginPath(); cx.rect(x, Y_N, w, NOTH); cx.clip();
+    cx.fillStyle = '#ffe3f8'; cx.fillText(lab, x + 5, Y_N + NOTH / 2 + 1); cx.restore();
+    notRect.push({id: n.id, x0: x - 4, x1: x + w});
+  });
+  // tekst
+  cx.fillStyle = '#16191f'; cx.fillRect(0, Y_L, W, LYR);
+  cx.font = '11px Segoe UI';
+  for (const z of TEKST) {
+    if (z.end < tL || z.start > tR) continue;
+    const x0 = tToX(z.start), x1 = tToX(z.end);
+    cx.fillStyle = '#242a33'; cx.fillRect(x0 + 1, Y_L + 2, Math.max(1, x1 - x0 - 2), LYR - 4);
+    if (x1 - x0 > 24) {
+      const t = (z.text || '').trim(), ok = t && !t.includes('�');
+      cx.save(); cx.beginPath(); cx.rect(x0 + 1, Y_L, x1 - x0 - 2, LYR); cx.clip();
+      cx.fillStyle = '#aab3c2'; cx.fillText(ok ? t : fmt(z.start, false) + '–' + fmt(z.end, false), x0 + 4, Y_L + LYR / 2 + 1);
+      cx.restore();
+    }
+  }
+  // bloki scen
+  const by = Y_B + 2, bh = BLK - 6;
+  sc.forEach((s, i) => {
+    const x0 = tToX(s.t0), x1 = tToX(s.t1), w = x1 - x0;
+    if (x1 < 0 || x0 > W) return;
+    const k = s.typ === 'k', zaz = sel.has(s.id), dz = s.typ === 'dziura';
+    cx.fillStyle = dz ? '#3b3024' : (k ? '#43355c' : '#25445d'); cx.fillRect(x0 + 1, by, w - 2, bh);
+    cx.save(); cx.beginPath(); cx.rect(x0 + 1, by, w - 2, bh); cx.clip();
+    const th = 82;
+    if (dz) {
+      cx.strokeStyle = 'rgba(255,159,67,.22)'; cx.lineWidth = 1; cx.beginPath();
+      for (let hx = x0 - bh; hx < x1 + bh; hx += 14) { cx.moveTo(hx, by + bh); cx.lineTo(hx + bh, by); }
+      cx.stroke();
+      if (w > 30) {
+        cx.textBaseline = 'alphabetic'; cx.fillStyle = '#ffb454'; cx.font = 'bold 12px Segoe UI';
+        zawin('DO WYPEŁNIENIA', w - 12, 1).forEach(l => cx.fillText(l, x0 + 6, by + 18));
+        cx.fillStyle = '#e9c79a'; cx.font = '11px Segoe UI';
+        cx.fillText(fmtS(s.t1 - s.t0), x0 + 6, by + 33);
+        cx.fillStyle = '#f3e3cc'; cx.font = '12px Segoe UI';
+        zawin(s.uwaga || '(brak opisu)', w - 12, 5).forEach((l, q) => cx.fillText(l, x0 + 6, by + 52 + q * 15));
+      }
+    } else if (!k && s.obraz) {
+      const im = getThumb(s.obraz);
+      if (im) cx.drawImage(im, x0 + 2, by + 2, th * im.naturalWidth / im.naturalHeight, th);
+    } else if (!dz) {
+      const im = k ? getThumbK(s) : null;
+      if (im) cx.drawImage(im, x0 + 2, by + 2, th * im.naturalWidth / im.naturalHeight, th);
+      else { cx.fillStyle = '#5a4880'; cx.fillRect(x0 + 2, by + 2, Math.min(w - 4, 146), th); }
+    }
+    if (w > 30 && !dz) {
+      cx.fillStyle = '#e6eaf0'; cx.font = '12px Segoe UI'; cx.textBaseline = 'alphabetic';
+      const linie = zawin(k ? (s.k || 'K') : (s.obraz || '?'), w - 12, 2);
+      linie.forEach((l, q) => cx.fillText(l, x0 + 5, by + th + 17 + q * 14));
+      cx.fillStyle = '#9fb0c4'; cx.font = '11px Segoe UI';
+      cx.fillText(fmtS(s.t1 - s.t0) + (s.rozpad ? ' · rozpad' : ''), x0 + 5, by + bh - (s.rozpad ? 22 : 6));
+      if (s.uwaga) { cx.fillStyle = '#ffb454'; cx.fillRect(x1 - 9, by + 3, 6, 6); }
+      if (czeka(s)) { cx.fillStyle = '#ff9f43'; cx.beginPath(); cx.arc(x1 - 20, by + 6, 4, 0, 7); cx.fill(); }
+      else if (pokryta(s)) { cx.fillStyle = '#3fbf6a'; cx.fillRect(x0 + 2, by + bh - 3, w - 4, 2); }
+      if (s.zablokowana) { cx.fillStyle = '#ffffff77'; cx.textAlign = 'right'; cx.fillText('zabl.', x1 - 6, by + bh - 6); cx.textAlign = 'left'; }
+    }
+    if (s.rozpad && !dz && w > 24) {   // pasek przejść (jak efekty w CapCut): kropki na początku i na końcu sceny
+      const pk = (xa, xb, et) => {
+        if (xb - xa < 3) return;
+        cx.fillStyle = 'rgba(63,191,106,.55)'; cx.fillRect(xa, by + bh - 17, xb - xa, 14);
+        cx.fillStyle = '#d9ffe6'; cx.fillRect(xb - 2, by + bh - 17, 2, 14);
+        if (xb - xa > 34) { cx.fillStyle = '#06210f'; cx.font = 'bold 10px Segoe UI'; cx.textBaseline = 'alphabetic'; cx.fillText(et, xa + 4, by + bh - 6); }
+      };
+      const wj = wejDl(s) * view.pps, wy = wyjDl(s) * view.pps;
+      pk(x0 + 1, Math.min(x0 + wj, x1 - 1), '▶ ' + wejDl(s).toFixed(2) + 's');
+      pk(Math.max(x1 - wy, x0 + 1), x1 - 1, wyjDl(s).toFixed(2) + 's ◀');
+    }
+    cx.restore(); cx.textBaseline = 'middle';
+    if (dz) { cx.strokeStyle = '#ff9f43'; cx.lineWidth = 2; cx.setLineDash([7, 4]); cx.strokeRect(x0 + 1.5, by + .5, w - 3, bh - 1); cx.setLineDash([]); }
+    if (zaz || !dz) { cx.strokeStyle = zaz ? '#7cc0ff' : '#0008'; cx.lineWidth = zaz ? 3 : 1; cx.strokeRect(x0 + 1.5, by + .5, w - 3, bh - 1); }
+    cx.lineWidth = 1;
+    if (zaz && w > 16) {   // uchwyty trymowania po bokach
+      cx.fillStyle = s.zablokowana ? '#8a7a55' : '#e8f3ff';
+      for (const hx of [x0 + 1, x1 - 8]) { cx.fillRect(hx, by + bh / 2 - 18, 7, 36); }
+      cx.fillStyle = '#12233a';
+      for (const hx of [x0 + 3.5, x1 - 5.5]) { cx.fillRect(hx, by + bh / 2 - 9, 2, 18); }
+    }
+    if (dragSwap && dragSwap.aktywny && dragSwap.cel === i) {
+      cx.strokeStyle = '#6fd08c'; cx.lineWidth = 3; cx.strokeRect(x0 + 2, by + 1, w - 4, bh - 2); cx.lineWidth = 1;
+    }
+  });
+  znaczniki(.25, false);
+  // przyciąganie
+  if (snapLinia != null) {
+    const x = Math.round(tToX(snapLinia)) + .5;
+    cx.strokeStyle = '#ffe36b'; cx.setLineDash([4, 3]); cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, Y_S); cx.stroke(); cx.setLineDash([]);
+  }
+  // duch przeciągania
+  if (dragSwap && dragSwap.aktywny) {
+    cx.fillStyle = '#5aa9ffaa'; cx.fillRect(dragSwap.mx - 40, by + 10, 80, 30);
+    cx.fillStyle = '#fff'; cx.font = '12px Segoe UI'; cx.fillText(sc[dragSwap.i] ? (sc[dragSwap.i].obraz || sc[dragSwap.i].k || '') : '', dragSwap.mx - 34, by + 25);
+  }
+  // głowica
+  const xp = Math.round(tToX(T)) + .5;
+  if (xp >= -5 && xp <= W + 5) {
+    cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(xp, 0); cx.lineTo(xp, Y_S); cx.stroke(); cx.lineWidth = 1;
+    cx.fillStyle = '#ff4d4d'; cx.beginPath(); cx.moveTo(xp - 6, 0); cx.lineTo(xp + 6, 0); cx.lineTo(xp, 9); cx.fill();
+  }
+  // pasek przewijania
+  cx.fillStyle = '#181b21'; cx.fillRect(0, Y_S, W, SCR);
+  const sw = Math.max(20, W * (W / view.pps) / DL), sx = DL > 0 ? view.t0 / DL * W : 0;
+  cx.fillStyle = '#3a404b'; cx.fillRect(sx, Y_S + 3, Math.min(W, sw), SCR - 6);
+  cx.fillStyle = '#ff4d4d'; cx.fillRect(T / DL * W - 1, Y_S + 2, 2, SCR - 4);
+  odswiezPrzyciski();
+}
+
+// ---------- odtwarzanie ----------
+const au = $('audio');      // zegar nadrzędny = dźwięk piosenki
+const vid = $('glowne');    // proxy wideo, wyciszone, podległe
+let kier = 1, tempo = 1, wstecz = false, ostRaf = 0;
+function graj() { return !au.paused || wstecz; }
+function setT(t, bezAudio) {
+  T = Math.min(DL, Math.max(0, t));
+  if (!bezAudio) { try { au.currentTime = T; } catch (e) {} }
+  $('czas').textContent = fmt(T) + ' / ' + fmt(DL, false);
+  odswiezPodglad(); rysuj();
+}
+function podazaj() {
+  if (T < view.t0 || T > view.t0 + (W / view.pps) * 0.92) { view.t0 = Math.max(0, T - (W / view.pps) * 0.1); klamrujWidok(); }
+}
+function petla(ts) {
+  if (!au.paused) { T = au.currentTime; if (T >= DL) pauza(); }
+  else if (wstecz) { const dt = (ts - ostRaf) / 1000; T = Math.max(0, T - dt * tempo); try { au.currentTime = T; } catch (e) {} if (T <= 0) wstecz = false; }
+  ostRaf = ts;
+  if (graj()) { podazaj(); $('czas').textContent = fmt(T) + ' / ' + fmt(DL, false); odswiezPodglad(); rysuj(); }
+  requestAnimationFrame(petla);
+}
+requestAnimationFrame(petla);
+function pauza() {
+  const gral = !au.paused;
+  au.pause(); wstecz = false; tempo = 1; au.playbackRate = 1; kier = 1;
+  if (gral) { T = Math.min(DL, au.currentTime); $('czas').textContent = fmt(T) + ' / ' + fmt(DL, false); rysuj(); }
+  vid.pause(); $('podWideo').pause();
+  odswiezPodglad();                         // wideo staje na klatce odpowiadającej głowicy
+}
+function play() { wstecz = false; if (au.paused) au.currentTime = T; au.playbackRate = tempo; au.play().catch(() => {}); }
+function przelacz() {
+  if (graj()) pauza(); else { tempo = 1; play(); }
+}
+
+// ---------- podgląd: prawdziwa klatka z proxy (+ render fragmentu) ----------
+let podKlucz = '';
+const klucz = s => JSON.stringify({...s, uwaga: undefined});
+// gotowy render pokazujący scenę dokładnie w obecnej postaci (najnowszy)
+function pokryta(s) {
+  const k = kluczRenderu(s);
+  for (let j = RENDERY.length - 1; j >= 0; j--) { const e = RENDERY[j]; if (e.klucze && e.klucze[s.id] === k) return e; }
+  return null;
+}
+const trescZmieniona = s => s.typ !== 'dziura' && !!s.zr && s.zr.k !== sygn(s);
+const edytowana = s => !!BAZA_KL && BAZA_KL[s.id] !== kluczRenderu(s);
+// czeka na render: proxy jej dokładnie nie pokaże (zmieniona tutaj albo nowa treść), a renderu jeszcze nie ma
+function czeka(s) { return !dokladna(s) && (trescZmieniona(s) || edytowana(s)) && !pokryta(s) && NIEUDANE[s.id] !== kluczRenderu(s); }
+const zmieniona = czeka;
+async function odswiezRendery() {
+  try { const r = await (await fetch('/api/podglady')).json(); if (Array.isArray(r.rendery)) { RENDERY = r.rendery; odswiezPodglad(); rysuj(); } } catch (e) {}
+}
+function ustawZrodlo(proxy) {
+  au.src = '/audio';
+  if (proxy) vid.src = '/proxy';
+  $('wBox').style.display = proxy ? '' : 'none';
+  $('podObraz').style.display = proxy ? 'none' : 'block';
+}
+vid.addEventListener('error', () => { if (PROXY_OK) { PROXY_OK = false; ustawZrodlo(false); odswiezPodglad(); } });
+au.addEventListener('play', rysuj);
+au.addEventListener('pause', () => { vid.pause(); $('podWideo').pause(); odswiezPodglad(); rysuj(); });
+au.addEventListener('ended', () => pauza());
+let ostScena = -1;
+// wideo podąża za dźwiękiem: nowy układ scen widać od razu, bez renderu
+function synchWideo() {
+  if (!PROXY_OK || !sc.length) return;
+  const {i, cel, max, raw, dziura, tempo} = czasWidea(sc, T, FPS);
+  const gra = !au.paused && !wstecz, granica = i !== ostScena; ostScena = i;
+  $('dziuraNak').style.display = dziura && !pokryta(sc[i]) ? 'flex' : 'none';
+  if (dziura) { if (!vid.paused) vid.pause(); return; }
+  const dryf = Math.abs(vid.currentTime - cel);
+  if (!gra) { if (!vid.paused) vid.pause(); if (dryf > 0.005 || vid.seeking) { if (dryf > 0.005) try { vid.currentTime = cel; } catch (e) {} } return; }
+  if (raw >= max) {                       // scena dłuższa niż źródło: ostatnia klatka
+    if (!vid.paused) vid.pause(); if (dryf > 0.02) try { vid.currentTime = max; } catch (e) {} return;
+  }
+  const v = au.playbackRate * tempo;
+  if (v < 0.07 || v > 15.9) {                // poza zakresem przeglądarki: klatka po klatce
+    if (!vid.paused) vid.pause(); if (dryf > 0.03) try { vid.currentTime = cel; } catch (e) {} return;
+  }
+  if (Math.abs(vid.playbackRate - v) > 1e-3) vid.playbackRate = v;
+  if (granica || dryf > 0.15 * Math.max(1, tempo)) { try { vid.currentTime = cel; } catch (e) {} }
+  if (vid.paused) vid.play().catch(() => {});
+}
+let rvPlik = '';
+function synchRender() {                       // scena z gotowym renderem: gra render (dokładny), reszta z proxy
+  const rv = $('podWideo');
+  const s = PROXY_OK && sc.length ? sc[sceneAt(T)] : null, e = s ? pokryta(s) : null;
+  if (!e) { if (rv.style.display !== 'none') { rv.pause(); rv.style.display = 'none'; } return; }
+  if (rvPlik !== e.plik) { rvPlik = e.plik; rv.src = '/podglad/' + e.plik; rv.muted = true; }
+  rv.style.display = 'block';
+  const cel = Math.max(0, T - e.t0), gra = !au.paused || wstecz;
+  if (Math.abs(rv.currentTime - cel) > (gra ? 0.15 : 0.02)) { try { rv.currentTime = cel; } catch (e) {} }
+  if (!au.paused && rv.paused) rv.play().catch(() => {}); else if (au.paused && !rv.paused) rv.pause();
+}
+function odswiezPodglad() {
+  if (!D) return;
+  const bl = NOT.filter(n => Math.abs(n.t - T) <= 0.5);
+  $('notaNak').style.display = bl.length ? 'block' : 'none';
+  if (bl.length) $('notaNak').textContent = bl.map(n => n.tekst).join('  ·  ');
+  const i = sceneAt(T), s = sc[i];
+  if (!PROXY_OK) {
+    const img = $('podObraz');
+    if (s) {
+      const kl = s.id + '|' + s.obraz + '|' + s.typ;
+      if (kl !== podKlucz) {
+        podKlucz = kl;
+        if (s.typ !== 'k' && s.obraz) { img.style.visibility = 'visible'; img.src = '/miniatura/' + encodeURIComponent(s.obraz) + '.jpg?w=720'; }
+        else img.style.visibility = 'hidden';
+      }
+    }
+  } else { synchWideo(); synchRender(); }
+  if (s) $('podInfo').textContent = (PROXY_OK ? '' : 'Brak proxy: podgląd z miniatury · ') + s.id + ' · ' + (s.typ === 'k' ? 'scena specjalna ' + (s.k || '') : (s.typ === 'dziura' ? 'DZIURA' + (s.uwaga ? ': ' + s.uwaga : '') : s.obraz)) + ' · ' + fmtS(s.t1 - s.t0) + (s.preset ? ' · ' + s.preset : '') + (czeka(s) ? ' · podgląd przybliżony, dokładny render robi się w tle' : (pokryta(s) ? ' · render' : ''));
+  const z = TEKST.find(z => T >= z.start && T < z.end);
+  const tx = z && (z.text || '').trim();
+  $('podTekst').textContent = z ? (tx && !tx.includes('�') ? '„' + tx + '”' : fmt(z.start, false) + '–' + fmt(z.end, false)) : '';
+}
+
+// ---------- panel ----------
+const PRESETY = ['dolly', 'orbit', 'pull', 'rise', 'storm'];
+function wybrane() { return [...sel].map(idx).filter(i => i >= 0).sort((a, b) => a - b); }
+function nieuzyte() { const u = new Set(sc.map(s => s.obraz).filter(Boolean)); return OBRAZY.filter(o => !u.has(o)); }
+function skocz(s) {
+  selN = null; sel = new Set([s.id]); setT(s.t0); podazaj(); odswiezPanel(); odswiezPodglad(); rysuj();
+}
+function odswiezDziury() {
+  const d = sc.filter(x => x.typ === 'dziura'), box = $('dzBox');
+  $('dzSum').textContent = 'Dziury do wypełnienia (' + d.length + ')';
+  box.innerHTML = '';
+  for (const h of d) {
+    const e = document.createElement('div'); e.className = 'dz';
+    const t = document.createElement('b'); t.textContent = fmt(h.t0, false) + '–' + fmt(h.t1, false) + ' · ' + fmtS(h.t1 - h.t0);
+    const u = document.createElement('div'); u.textContent = h.uwaga || '(brak opisu)';
+    e.append(t, u); e.onclick = () => skocz(h); box.appendChild(e);
+  }
+}
+function odswiezNotatki() {
+  const box = $('ntBox'); $('ntSum').textContent = 'Notatki (' + NOT.length + ')'; box.innerHTML = '';
+  for (const n of NOT) {
+    const e = document.createElement('div'); e.className = 'nt' + (n.id === selN ? ' akt' : '');
+    const b = document.createElement('b'); b.textContent = fmt(n.t, false) + '.' + String(Math.floor((n.t % 1) * 10));
+    e.append(b, document.createTextNode(n.tekst || '(pusta)'));
+    e.onclick = () => { selN = n.id; sel = new Set(); setT(n.t); podazaj(); odswiezPanel(); rysuj(); };
+    box.appendChild(e);
+  }
+}
+const pole = $('notaPole'); let poleStan = null;
+function otworzPole(id, t) {
+  const n = id ? NOT.find(x => x.id === id) : null;
+  const r = cv.getBoundingClientRect(), x = Math.max(4, Math.min(W - 260, tToX(n ? n.t : t)));
+  pole.style.left = (r.left + x) + 'px'; pole.style.top = (r.top + Y_N + 1) + 'px';
+  pole.value = n ? n.tekst : ''; poleStan = {id: id || null, t: n ? n.t : t};
+  pole.style.display = 'block'; pole.focus(); pole.select();
+}
+function zamknijPole(zatwierdz) {
+  if (!poleStan) return;
+  const st = poleStan, v = pole.value.trim(); poleStan = null; pole.style.display = 'none';
+  if (zatwierdz && v) {
+    if (st.id) { const n = NOT.find(x => x.id === st.id); if (n && n.tekst !== v) { edytujNotatke(NOT, st.id, v); commit(); } }
+    else { const x = dodajNotatke(NOT, st.t, v, DL); selN = x.id; sel = new Set(); commit(); odswiezPanel(); }
+  }
+  rysuj();
+}
+pole.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') { e.preventDefault(); zamknijPole(true); }
+  else if (e.key === 'Escape') { e.preventDefault(); zamknijPole(false); }
+});
+pole.addEventListener('blur', () => zamknijPole(true));
+function opNotatka() { podazaj(); otworzPole(null, T); }
+function opUsunNotatke() {
+  if (!selN) return toast('Zaznacz notatkę');
+  usunNotatke(NOT, selN); selN = null; commit(); odswiezPanel();
+}
+function odswiezPanel() {
+  odswiezNotatki();
+  odswiezDziury();
+  const w = wybrane(), s = w.length === 1 ? sc[w[0]] : null;
+  $('bNieuzyte').textContent = 'Nieużyte obrazy: ' + nieuzyte().length;
+  $('pTresc').style.display = s ? '' : 'none';
+  $('pPusto').textContent = s ? '' : (w.length > 1 ? 'Zaznaczono ' + w.length + ' scen. X = zamień (przy dwóch).' : 'Zaznacz scenę.');
+  $('pTytul').textContent = s ? s.id + ' · ' + (s.typ === 'k' ? 'scena specjalna ' + (s.k || '') : (s.typ === 'dziura' ? 'dziura do wypełnienia' : 'scena')) : '';
+  $('pCzas').textContent = s ? fmt(s.t0, false) + '–' + fmt(s.t1, false) + ' (' + fmtS(s.t1 - s.t0) + ')' : '';
+  if (!s) return;
+  const blok = !!s.zablokowana, k = s.typ === 'k', dz = s.typ === 'dziura';
+  $('pUwagaL').textContent = dz ? 'Co tam ma być? (przejście, efekt, nowa scena…)' : 'Uwaga';
+  $('pUwaga').rows = dz ? 9 : 3; $('pRozpadL').style.display = dz ? 'none' : '';
+  $('pZablok').style.display = blok ? '' : 'none';
+  if (document.activeElement !== $('pUwaga')) $('pUwaga').value = s.uwaga || '';
+  $('pGen').style.display = (k || dz) ? 'none' : '';
+  $('pRozpad').checked = !!s.rozpad; $('pRozpad').disabled = blok;
+  $('pPrzej').style.display = !dz ? '' : 'none';
+  if (document.activeElement !== $('pSlowo')) $('pSlowo').value = s.slowo ?? '';
+  $('pEfekt').value = s.przejscie || 'rozpad';
+  if (document.activeElement !== $('pWej')) $('pWej').value = wejDl(s).toFixed(2);
+  if (document.activeElement !== $('pWyj')) $('pWyj').value = wyjDl(s).toFixed(2);
+  if (!k && !dz) {
+    $('pObraz').disabled = blok;
+    $('pObraz').querySelector('img').src = s.obraz ? '/miniatura/' + encodeURIComponent(s.obraz) + '.jpg' : '';
+    $('pObraz').querySelector('span').textContent = s.obraz || '(brak)';
+    const ps = $('pPreset'); const lista = [...PRESETY]; if (s.preset && !lista.includes(s.preset)) lista.push(s.preset);
+    ps.innerHTML = ''; for (const p of lista) { const o = document.createElement('option'); o.value = o.textContent = p; ps.appendChild(o); }
+    ps.value = s.preset || 'dolly'; ps.disabled = blok;
+    const f = Math.max(0, Math.min(1080, +s.foc_y || 0));
+    $('pFoc').value = f; $('pFocV').textContent = Math.round(f); $('pFoc').disabled = blok;
+  }
+}
+function jedna() { const w = wybrane(); return w.length === 1 ? sc[w[0]] : null; }
+$('pUwaga').addEventListener('input', e => { const s = jedna(); if (s) { s.uwaga = e.target.value; odswiezDirty(); rysuj(); } });
+// czas kliknięcia na osi dopisuje się sam: nowy moment = nowa linijka „0:23.4 – ”, żeby agent wiedział, o który fragment chodzi
+const czasUwagi = t => { t = Math.round(t * 10) / 10; const m = Math.floor(t / 60); return m + ':' + (t - m * 60).toFixed(1).padStart(4, '0'); };
+let stempel = null;                             // {id, tekst}: dopisany automatycznie, jeszcze nic po nim nie wpisano
+function stempluj() {
+  const s = jedna(), el = $('pUwaga');
+  if (!s || s.zablokowana || T < s.t0 - EPS || T >= s.t1 + EPS) return;
+  const c = czasUwagi(T), v = el.value;
+  if (v.includes(c)) return;                    // ten moment już ma linijkę: zwykła edycja
+  const dop = (v && !v.endsWith('\n') ? '\n' : '') + c + ' – ';
+  el.value = v + dop; s.uwaga = el.value; stempel = {id: s.id, tekst: dop};
+  odswiezDirty(); rysuj();
+  kursorNaKoniec = true; naKoniec();           // przy kliknięciu przeglądarka ustawia kursor dopiero po mouseup
+}
+let kursorNaKoniec = false;
+function naKoniec() { const el = $('pUwaga'); el.selectionStart = el.selectionEnd = el.value.length; }
+function zdejmijPustyStempel() {                // kliknął w pole, ale nic nie dopisał: czas znika
+  const st = stempel; stempel = null; if (!st) return;
+  const s = sc.find(x => x.id === st.id), el = $('pUwaga');
+  if (s && (s.uwaga || '').endsWith(st.tekst)) { s.uwaga = s.uwaga.slice(0, -st.tekst.length); if (jedna() === s) el.value = s.uwaga; }
+}
+$('pUwaga').addEventListener('focus', stempluj);
+$('pUwaga').addEventListener('mousedown', () => { if (document.activeElement === $('pUwaga')) stempluj(); });
+$('pUwaga').addEventListener('mouseup', () => { if (kursorNaKoniec) { kursorNaKoniec = false; naKoniec(); } });
+$('pUwaga').addEventListener('keydown', () => { kursorNaKoniec = false; });
+$('pUwaga').addEventListener('input', () => { stempel = null; });
+$('pUwaga').addEventListener('blur', () => { zdejmijPustyStempel(); commit(); rysuj(); });
+$('pRozpad').addEventListener('change', e => { const s = jedna(); if (s && !s.zablokowana) { s.rozpad = e.target.checked; commit(); } });
+for (const [id, pole] of [['pWej', 'wej'], ['pWyj', 'wyj']])
+  $(id).addEventListener('change', e => { const q = jedna(); if (q && !q.zablokowana) { q[pole] = Math.max(0, Math.min((q.t1 - q.t0) * 0.5, +e.target.value || 0)); commit(); odswiezPanel(); odswiezPodglad(); } });
+$('pEfekt').addEventListener('change', e => { const q = jedna(); if (q && !q.zablokowana) { q.przejscie = e.target.value; commit(); odswiezPodglad(); } });
+$('pSlowo').addEventListener('change', e => { const q = jedna(); if (q && !q.zablokowana) { if (e.target.value === '') delete q.slowo; else q.slowo = +e.target.value; commit(); odswiezPodglad(); } });
+$('pPreset').addEventListener('change', e => { const s = jedna(); if (s && !s.zablokowana) { s.preset = e.target.value; srcNowe(s); commit(); } });
+$('pFoc').addEventListener('input', e => { const s = jedna(); if (s && !s.zablokowana) { s.foc_y = +e.target.value; srcNowe(s); $('pFocV').textContent = e.target.value; odswiezDirty(); } });
+$('pFoc').addEventListener('change', commit);
+function galeria(tylkoNieuz) {
+  $('gNieuzyte').checked = !!tylkoNieuz; $('galeria').style.display = 'block'; budujGalerie();
+}
+function budujGalerie() {
+  const s = jedna(), uz = {}; sc.forEach(x => { if (x.obraz) uz[x.obraz] = (uz[x.obraz] || 0) + 1; });
+  const tylko = $('gNieuzyte').checked, box = $('siatka'); box.innerHTML = '';
+  const wyb = s && s.typ !== 'k' && s.typ !== 'dziura' && !s.zablokowana;
+  for (const o of OBRAZY) {
+    if (tylko && uz[o]) continue;
+    const d = document.createElement('div'); d.className = 'kafel' + (s && s.obraz === o ? ' akt' : '');
+    const im = document.createElement('img'); im.loading = 'lazy'; im.src = '/miniatura/' + encodeURIComponent(o) + '.jpg';
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = o + (uz[o] > 1 ? ' ×' + uz[o] : '');
+    d.append(im, n);
+    if (!uz[o]) { const b = document.createElement('span'); b.className = 'nu'; b.textContent = 'nieużyty'; d.appendChild(b); }
+    d.onclick = () => { if (!wyb) return toast('Wybierz odblokowaną scenę z obrazem', true); s.obraz = o; srcNowe(s); podKlucz = ''; commit(); odswiezPanel(); odswiezPodglad(); $('galeria').style.display = 'none'; };
+    box.appendChild(d);
+  }
+  if (!box.children.length) box.textContent = 'Brak obrazów.';
+}
+$('pObraz').onclick = () => galeria(false);
+$('bNieuzyte').onclick = () => galeria(true);
+$('gZamknij').onclick = () => $('galeria').style.display = 'none';
+$('gNieuzyte').onchange = budujGalerie;
+
+// ---------- operacje edycji ----------
+function wykonaj(fn) {
+  const r = fn();
+  if (r && r.blad) { toast(r.blad, true); return false; }
+  commit(); odswiezPanel(); odswiezPodglad(); return true;
+}
+function opPodziel() {
+  const w = wybrane(); let i = sceneAt(T);
+  if (w.length === 1 && T >= sc[w[0]].t0 && T < sc[w[0]].t1) i = w[0];
+  wykonaj(() => { const r = podziel(sc, i, T); if (r.ok) sel = new Set([r.id]); return r; });
+}
+function opUsun() {                         // Shift+Delete: usuń i zamknij lukę
+  const w = wybrane().reverse(); if (!w.length) return toast('Zaznacz scenę');
+  let blad = null;
+  const ids = w.map(i => sc[i].id);
+  for (const id of ids) { const i = idx(id); if (i < 0) continue; const r = usun(sc, i); if (r.blad) blad = r.blad; else sel.delete(id); }
+  if (blad) toast(blad, true);
+  commit(); odswiezPanel(); odswiezPodglad();
+}
+function opDziura() {                       // Delete: scena -> dziura; dziura -> usunięta (sąsiad się wydłuża)
+  const w = wybrane().reverse(); if (!w.length) return toast('Zaznacz scenę');
+  let blad = null;
+  const ids = w.map(i => sc[i].id);
+  for (const id of ids) {
+    const i = idx(id); if (i < 0) continue;
+    const r = jestD(sc[i]) ? usun(sc, i) : naDziure(sc, i);
+    if (r.blad) blad = r.blad;
+  }
+  sel = new Set([...sel].filter(id => idx(id) >= 0));
+  if (blad) toast(blad, true);
+  commit(); odswiezPanel(); odswiezPodglad();
+}
+function opWstawDziure() {
+  wykonaj(() => { const r = wstawDziure(sc, T, 2); if (r.ok) sel = new Set([r.id]); return r; });
+}
+function opKopiuj() { const w = wybrane(); if (!w.length) return toast('Zaznacz scenę'); schowek = kopiuj(sc[w[0]]); toast('Skopiowano ' + schowek.id); }
+function opWklej() { if (!schowek) return toast('Schowek pusty', true); wykonaj(() => { const r = wklej(sc, schowek, T); if (r.ok) sel = new Set([r.id]); return r; }); }
+function opZamien() {
+  const w = wybrane(); if (w.length !== 2) return toast('Zaznacz dokładnie dwie sceny', true);
+  wykonaj(() => zamien(sc, w[0], w[1]));
+}
+
+// ---------- mysz na osi ----------
+function przytnij(t, bezSnap) {
+  snapLinia = null;
+  if (bezSnap || !snapPts.length) return t;
+  const cand = [...snapPts, T];
+  let best = null, bd = 8 / view.pps;
+  // wyszukiwanie binarne w posortowanych + głowica osobno
+  let lo = 0, hi = snapPts.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; snapPts[m] < t ? lo = m + 1 : hi = m; }
+  for (const c of [snapPts[lo - 1], snapPts[lo], T]) { if (c == null) continue; const d = Math.abs(c - t); if (d < bd) { bd = d; best = c; } }
+  if (best != null) { snapLinia = best; return best; }
+  return t;
+}
+function trafienie(x, y) {
+  if (y >= Y_S) return {o: 'scroll'};
+  if (y >= Y_N && y < Y_L) { const r = notRect.find(q => x >= q.x0 && x <= q.x1); if (r) return {o: 'nota', id: r.id}; return {o: 'czas'}; }
+  if (y < Y_B) return {o: 'czas'};
+  const t = xToT(x), i = sceneAt(t);
+  if (y >= Y_B + 2 + BLK - 6 - 20 && y <= Y_B + 2 + BLK - 6 && i >= 0 && sc[i].rozpad && !sc[i].zablokowana) {   // uchwyt przejścia
+    const q = sc[i], xe = tToX(q.t0 + wejDl(q)), xo = tToX(q.t1 - wyjDl(q));
+    if (Math.abs(x - xe) <= 6) return {o: 'przejscie', i, st: 'wej'};
+    if (Math.abs(x - xo) <= 6) return {o: 'przejscie', i, st: 'wyj'};
+  }
+  // krawędź?
+  for (const g of [i - 1, i]) {
+    if (g < 0 || g >= sc.length - 1) continue;
+    const gx = tToX(sc[g].t1);
+    if (Math.abs(x - gx) <= 7 && !sc[g].zablokowana && !sc[g + 1].zablokowana) return {o: 'granica', g};
+  }
+  return {o: 'blok', i};
+}
+let drag = null;
+cv.addEventListener('mousedown', e => {
+  if (document.activeElement && document.activeElement.id === 'pUwaga') document.activeElement.blur();
+  if (e.button !== 0) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, h = trafienie(x, y);
+  if (h.o === 'czas') { drag = {typ: 'czas'}; setT(przytnij(xToT(x), e.altKey)); snapLinia = null; }
+  else if (h.o === 'scroll') { drag = {typ: 'scroll'}; scrollDo(x); }
+  else if (h.o === 'granica') { drag = {typ: 'granica', g: h.g, zm: false, snap0: JSON.stringify(sc)}; }
+  else if (h.o === 'przejscie') { sel = new Set([sc[h.i].id]); drag = {typ: 'przejscie', i: h.i, st: h.st}; odswiezPanel(); }
+  else if (h.o === 'nota') { selN = h.id; sel = new Set(); drag = {typ: 'nota', id: h.id, x0: x, moved: false}; odswiezPanel(); odswiezNotatki(); odswiezPodglad(); rysuj(); }
+  else {
+    selN = null; odswiezNotatki();
+    const s = sc[h.i];
+    if (e.shiftKey || e.ctrlKey) { sel.has(s.id) ? sel.delete(s.id) : sel.add(s.id); }
+    else { sel = new Set([s.id]); setT(xToT(x)); }
+    odswiezPanel(); odswiezPodglad(); rysuj();
+    drag = {typ: 'blok', i: h.i, x0: x, id: s.id};
+  }
+  e.preventDefault();
+});
+cv.addEventListener('dblclick', e => {
+  const r = cv.getBoundingClientRect(), h = trafienie(e.clientX - r.left, e.clientY - r.top);
+  if (h.o === 'nota') otworzPole(h.id);
+});
+function scrollDo(x) { view.t0 = x / W * DL - (W / view.pps) / 2; klamrujWidok(); rysuj(); }
+window.addEventListener('mousemove', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (drag) {
+    if (drag.typ === 'czas') { setT(przytnij(xToT(x), e.altKey)); snapLinia = null; }
+    else if (drag.typ === 'scroll') scrollDo(x);
+    else if (drag.typ === 'nota') {
+      if (Math.abs(x - drag.x0) > 3) drag.moved = true;
+      if (drag.moved) { przesunNotatke(NOT, drag.id, przytnij(xToT(x), e.altKey), DL); odswiezDirty(); odswiezNotatki(); odswiezPodglad(); rysuj(); }
+    } else if (drag.typ === 'przejscie') {
+      const q = sc[drag.i], t = xToT(x), mx = (q.t1 - q.t0) * 0.5;
+      const v = drag.st === 'wej' ? t - q.t0 : q.t1 - t, dl = Math.round(Math.max(0, Math.min(mx, v)) * 20) / 20;
+      q[drag.st] = dl; odswiezDirty(); odswiezPanel(); odswiezPodglad(); rysuj();
+    } else if (drag.typ === 'granica') {
+      const t = przytnij(xToT(x), e.altKey);
+      sc = JSON.parse(drag.snap0); D.sceny = sc;           // zawsze liczymy od stanu z początku przeciągania
+      const res = trim(sc, drag.g, t, e.shiftKey);
+      drag.zm = !!res.zmiana; odswiezDirty(); odswiezPanel(); odswiezPodglad();
+      rysuj();
+    } else if (drag.typ === 'blok') {
+      if (!dragSwap && Math.abs(x - drag.x0) > 6 && !sc[drag.i].zablokowana) dragSwap = {aktywny: true, i: drag.i, cel: -1, mx: x};
+      if (dragSwap) {
+        dragSwap.mx = x;
+        const j = sceneAt(xToT(x));
+        dragSwap.cel = (j !== dragSwap.i && !sc[j].zablokowana) ? j : -1;
+        rysuj();
+      }
+    }
+    cv.style.cursor = (drag.typ === 'granica' || drag.typ === 'przejscie') ? 'col-resize' : ((dragSwap || drag.typ === 'nota') ? 'grabbing' : 'default');
+    return;
+  }
+  if (x < 0 || x > W || y < 0 || y > H) { $('tip').style.display = 'none'; return; }
+  const h = trafienie(x, y);
+  cv.style.cursor = (h.o === 'granica' || h.o === 'przejscie') ? 'col-resize' : (h.o === 'nota' ? 'grab' : 'default');
+  const tip = $('tip'); let txt = fmt(xToT(x));
+  if (h.o === 'nota') { const n = NOT.find(q => q.id === h.id); txt = 'Notatka ' + fmt(n.t) + '\n' + n.tekst; }
+  if (h.o === 'blok') { const s = sc[h.i]; txt = s.id + ' · ' + (s.typ === 'k' ? s.k : (s.typ === 'dziura' ? 'DZIURA' : s.obraz)) + ' · ' + fmtS(s.t1 - s.t0) + (czeka(s) ? '\nczeka na render w tle' : '') + (s.uwaga ? '\n' + s.uwaga : ''); }
+  else if (y >= Y_L && y < Y_B) { const z = TEKST.find(z => xToT(x) >= z.start && xToT(x) < z.end); if (z && z.text && !z.text.includes('�')) txt = z.text; }
+  tip.textContent = txt; tip.style.whiteSpace = 'pre-wrap'; tip.style.display = 'block';
+  tip.style.left = Math.min(window.innerWidth - 330, e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+});
+window.addEventListener('mouseup', () => {
+  if (!drag) return;
+  const d = drag; drag = null; snapLinia = null;
+  if (d.typ === 'nota') { snapLinia = null; if (d.moved) commit(); rysuj(); }
+  if (d.typ === 'przejscie') { commit(); }
+  if (d.typ === 'granica') { sel = new Set([...sel].filter(id => idx(id) >= 0)); commit(); odswiezPanel(); }
+  if (d.typ === 'blok' && dragSwap) {
+    const s = dragSwap; dragSwap = null;
+    if (s.cel >= 0) wykonaj(() => zamien(sc, s.i, s.cel));
+  }
+  dragSwap = null; rysuj();
+});
+cv.addEventListener('mouseleave', () => $('tip').style.display = 'none');
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  if (e.ctrlKey) {
+    const t = xToT(x); view.pps *= Math.exp(-e.deltaY * 0.0015); view.pps = Math.min(600, Math.max(minPps(), view.pps));
+    view.t0 = t - x / view.pps;
+  } else view.t0 += (e.deltaX || e.deltaY) / view.pps * 1.0;
+  klamrujWidok(); rysuj(); odswiezZoom();
+}, {passive: false});
+
+document.getElementById('zMinus').onclick = () => zoomCzynnik(1 / 1.6, T);
+document.getElementById('zPlus').onclick = () => zoomCzynnik(1.6, T);
+document.getElementById('zCalosc').onclick = () => zoomOkno(DL, DL / 2);
+document.getElementById('zGlowica').onclick = () => { view.t0 = Math.max(0, T - (W / view.pps) / 2); klamrujWidok(); rysuj(); odswiezZoom(); };
+document.getElementById('zSuw').oninput = e => {
+  const lo = Math.log(minPps()), hi = Math.log(600), pps = Math.exp(lo + (e.target.value / 1000) * (hi - lo));
+  zoomCzynnik(pps / view.pps, T >= view.t0 && T <= view.t0 + W / view.pps ? T : undefined);
+};
+// ---------- klawiatura ----------
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const wpisuje = tag === 'textarea' || (tag === 'input' && e.target.type === 'text');
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === 's') { e.preventDefault(); zapisz(false); return; }
+  if (wpisuje) return;
+  if (!ctrl && (e.key === '+' || e.key === '=')) { zoomCzynnik(1.5, T); return; }
+  if (!ctrl && (e.key === '-' || e.key === '_')) { zoomCzynnik(1 / 1.5, T); return; }
+  if (!ctrl && e.key === '0') { zoomOkno(DL, DL / 2); return; }
+  if (!ctrl && k === 'g') { zoomCzynnik(1, T); view.t0 = Math.max(0, T - (W / view.pps) / 2); klamrujWidok(); rysuj(); return; }
+  if (ctrl && k === 'z') { e.preventDefault(); e.shiftKey ? ponow() : cofnij(); return; }
+  if (ctrl && k === 'y') { e.preventDefault(); ponow(); return; }
+  if (ctrl && k === 'c') { e.preventDefault(); opKopiuj(); return; }
+  if (ctrl && k === 'v') { e.preventDefault(); opWklej(); return; }
+  if (ctrl || e.altKey) return;
+  switch (k) {
+    case ' ': e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); przelacz(); break;
+    case 'arrowleft': e.preventDefault(); setT(T - (e.shiftKey ? 1 : 1 / FPS)); break;
+    case 'arrowright': e.preventDefault(); setT(T + (e.shiftKey ? 1 : 1 / FPS)); break;
+    case 'k': pauza(); break;
+    case 'l': if (!au.paused && !wstecz) tempo = Math.min(8, tempo * 2); else { wstecz = false; tempo = 1; } play(); au.playbackRate = tempo; break;
+    case 'j': if (wstecz) tempo = Math.min(8, tempo * 2); else { au.pause(); wstecz = true; tempo = 1; ostRaf = performance.now(); } break;
+    case 's': opPodziel(); break;
+    case 'x': opZamien(); break;
+    case 'delete': case 'backspace': e.preventDefault(); if (selN && !sel.size) opUsunNotatke(); else e.shiftKey ? opUsun() : opDziura(); break;
+    case 'm': opNotatka(); break;
+    case 'h': opWstawDziure(); break;
+    case 'escape': zamknijMenu(); sel = new Set(); selN = null; odswiezNotatki(); odswiezPanel(); odswiezPodglad(); rysuj(); $('pomoc').style.display = 'none'; break;
+  }
+});
+$('bPomoc').onclick = () => $('pomoc').style.display = 'flex';
+$('pomoc').onclick = () => $('pomoc').style.display = 'none';
+function zapiszPrzyZamknieciu() {
+  if (!D || snap() === saved || konfliktDysk) return;
+  try { navigator.sendBeacon('/api/zapisz?auto=1' + (WERSJA ? '&baza=' + WERSJA : ''), new Blob([JSON.stringify({...D, sceny: sc, notatki: NOT})], {type: 'application/json'})); } catch (e) {}
+}
+window.addEventListener('beforeunload', zapiszPrzyZamknieciu);
+window.addEventListener('pagehide', zapiszPrzyZamknieciu);
+
+// ---------- zapis ----------
+$('bZapisz').onclick = () => zapisz(false);
+
+// ---------- podgląd fragmentu ----------
+let poll = 0, pTrwa = false;
+async function startPodglad() {
+  if (pTrwa && JOB && JOB.auto) { await anulujRender(); }
+  if (pTrwa) return toast('Podgląd już się renderuje', true);
+  const w = wybrane(); let t0, t1;
+  if (w.length) { t0 = sc[w[0]].t0; t1 = sc[w[w.length - 1]].t1; }
+  else { t0 = Math.max(0, T - 5); t1 = Math.min(DL, T + 5); }
+  if (t1 - t0 > 30 && !confirm('Fragment ' + Math.round(t1 - t0) + ' s, render potrwa. Kontynuować?')) return;
+  return renderuj(t0, t1, false);
+}
+async function renderuj(t0, t1, auto) {
+  const klucze = {}; sc.forEach(x => { if (x.t0 >= t0 - 1e-6 && x.t1 <= t1 + 1e-6) klucze[x.id] = kluczRenderu(x); });
+  try {
+    if (konfliktDysk) return toast('Najpierw rozwiąż konflikt z plikiem na dysku', true);
+    await zapisLancuch;
+    const s0 = snap();
+    let r;
+    zapisTrwa = true;                          // ten POST zapisuje sceny.json: pilnujDysku ma go nie brać za cudzą zmianę
+    try { r = await (await fetch('/api/podglad', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({t0, t1, baza: WERSJA, klucze, dane: {...D, sceny: sc, notatki: NOT}})})).json(); }
+    finally { zapisTrwa = false; }
+    if (r.konflikt) { konfliktDysk = true; odswiezDirty(); throw new Error('plik zmieniony poza edytorem'); }
+    if (!r.ok) throw new Error(r.blad);
+    saved = s0; if (r.wersja) WERSJA = r.wersja; odswiezDirty();
+    JOB = {t0, t1, klucze, auto, postep: 0};
+    pTrwa = true; $('pp').style.display = 'flex'; $('bPodglad').disabled = !auto; $('bAnuluj').disabled = false;
+    $('ppTxt').textContent = (auto ? 'W tle: ' : 'Render ') + fmt(t0, false) + '–' + fmt(t1, false) + ' 0%';
+    clearInterval(poll); poll = setInterval(sprawdzPodglad, 700);
+  } catch (e) { if (auto) Object.keys(klucze).forEach(id => NIEUDANE[id] = klucze[id]); toast('Podgląd: ' + e.message, true); }
+}
+async function anulujRender() {
+  try { await fetch('/api/podglad/anuluj', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch (e) {}
+  for (let n = 0; n < 20 && pTrwa; n++) { await new Promise(r => setTimeout(r, 250)); await sprawdzPodglad(); }
+}
+// kolejka w tle: po zmianie (2,5 s spokoju) renderują się sceny, których proxy nie pokaże dokładnie, najbliższe głowicy pierwsze
+function kolejka() {
+  if (!D || !PROXY_OK || !BAZA_KL) return;
+  if (pTrwa) {                                 // render w tle nieaktualny (scena znowu zmieniona): przerwij
+    if (JOB && JOB.auto && !Object.keys(JOB.klucze).some(id => { const x = sc.find(q => q.id === id); return x && kluczRenderu(x) === JOB.klucze[id]; })) anulujRender();
+    return;
+  }
+  if (drag || poleStan || konfliktDysk || zapisTrwa || Date.now() - ostZmiana < 2500) return;
+  const czI = new Set(); sc.forEach((x, i) => { if (czeka(x)) czI.add(i); });
+  if (!czI.size) return;
+  const odl = x => T < x.t0 ? x.t0 - T : (T >= x.t1 ? T - x.t1 : 0);
+  const i0 = [...czI].sort((a, b) => odl(sc[a]) - odl(sc[b]))[0];
+  let lo = i0, hi = i0;
+  while (lo > 0 && czI.has(lo - 1) && sc[hi].t1 - sc[lo - 1].t0 <= 12) lo--;
+  while (hi < sc.length - 1 && czI.has(hi + 1) && sc[hi + 1].t1 - sc[lo].t0 <= 12) hi++;
+  renderuj(sc[lo].t0, sc[hi].t1, true);
+}
+setInterval(kolejka, 1500);
+async function sprawdzPodglad() {
+  let r; try { r = await (await fetch('/api/podglad/stan')).json(); } catch (e) { return; }
+  const job = JOB;
+  $('pp').querySelector('i').style.width = Math.round(r.postep * 100) + '%';
+  $('ppTxt').textContent = (job && job.auto ? 'W tle: ' : 'Render ') + (job ? fmt(job.t0, false) + '–' + fmt(job.t1, false) + ' ' : '') + Math.round(r.postep * 100) + '%';
+  if (job) { job.postep = r.postep; rysuj(); }
+  if (r.stan === 'dziala') return;
+  clearInterval(poll); pTrwa = false; JOB = null; $('bPodglad').disabled = false;
+  setTimeout(() => { if (!pTrwa) $('pp').style.display = 'none'; }, r.stan === 'gotowe' ? 0 : 4000);
+  if (r.stan === 'gotowe') {
+    await odswiezRendery();
+    if (!job || !job.auto) { toast('Podgląd gotowy (' + fmt(r.t0, false) + '–' + fmt(r.t1, false) + ')'); setT(r.t0); }
+    rysuj();
+  } else if (r.stan === 'anulowano') { if (!job || !job.auto) toast('Anulowano podgląd'); }
+  else {
+    if (job && job.auto) Object.keys(job.klucze).forEach(id => NIEUDANE[id] = job.klucze[id]);   // bez pętli ponowień
+    toast('Błąd renderu: ' + (r.log || '').trim().split('\n').slice(-2).join(' | '), true); $('ppTxt').textContent = 'Błąd renderu';
+  }
+}
+$('bPodglad').onclick = startPodglad;
+$('bAnuluj').onclick = async () => {
+  $('bAnuluj').disabled = true;
+  if (JOB && JOB.auto) Object.keys(JOB.klucze).forEach(id => NIEUDANE[id] = JOB.klucze[id]);   // anulowany w tle nie wraca sam
+  await fetch('/api/podglad/anuluj', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+};
+
+// ---------- pasek narzędzi i menu ----------
+function mozPodzielic() {
+  const w = wybrane(); let i = sceneAt(T);
+  if (w.length === 1 && T >= sc[w[0]].t0 && T < sc[w[0]].t1) i = w[0];
+  const s = sc[i]; return !!s && !s.zablokowana && !jestD(s) && T >= s.t0 + MIN - EPS && T <= s.t1 - MIN + EPS;
+}
+const mozUsunac = () => wybrane().some(i => !sc[i].zablokowana);
+const mozWstawic = () => { const s = sc[sceneAt(T)]; return !!s && !s.zablokowana && !jestD(s); };
+const dziury = () => sc.filter(jestD);
+const mozWkleic = () => { const s = sc[sceneAt(T)]; return !!schowek && !!s && !s.zablokowana; };
+const mozZamienic = () => { const w = wybrane(); return w.length === 2 && !sc[w[0]].zablokowana && !sc[w[1]].zablokowana; };
+let ostPrz = '';
+function odswiezPrzyciski() {
+  if (!D) return;
+  const st = {
+    tCofnij: HI.undo.length > 0, tPonow: HI.redo.length > 0, tPodziel: mozPodzielic(), tUsun: mozUsunac(), tUsunLuka: mozUsunac() && sc.length > 1, tWstaw: mozWstawic(), tDziury: dziury().length > 0,
+    tKopiuj: sel.size > 0, tWklej: mozWkleic(), tZamien: mozZamienic(), tPoczatek: true, tKlatkaW: true,
+    tPlay: true, tKlatkaP: true, tNastepna: true
+  };
+  const g = graj(), key = JSON.stringify(st) + g + dziury().length;
+  if (key === ostPrz) return; ostPrz = key;
+  for (const k in st) $(k).disabled = !st[k];
+  $('tDziury').querySelector('.e').textContent = 'Dziury: ' + dziury().length;
+  $('tPlay').querySelector('.i').textContent = g ? '⏸' : '▶';
+  $('tPlay').querySelector('.e').textContent = g ? 'Pauza' : 'Odtwarzaj';
+}
+function doPoczatku() { const s = sc[sceneAt(T)], p = sc[sceneAt(T) - 1]; setT(s && T - s.t0 > 0.05 ? s.t0 : (p ? p.t0 : 0)); }
+function doNastepnej() { const s = sc[sceneAt(T)]; setT(s && s.t1 < DL ? s.t1 : DL); }
+$('tCofnij').onclick = cofnij; $('tPonow').onclick = ponow;
+$('tPodziel').onclick = opPodziel; $('tUsun').onclick = opDziura; $('tUsunLuka').onclick = opUsun; $('tWstaw').onclick = opWstawDziure;
+$('tNotatka').onclick = opNotatka;
+$('tDziury').onclick = () => { const d = dziury(); if (!d.length) return; const n = d.find(x => x.t0 > T + 0.01) || d[0]; skocz(n); };
+$('tKopiuj').onclick = opKopiuj; $('tWklej').onclick = opWklej; $('tZamien').onclick = opZamien;
+$('tPoczatek').onclick = doPoczatku; $('tNastepna').onclick = doNastepnej;
+$('tKlatkaW').onclick = () => setT(T - 1 / FPS); $('tKlatkaP').onclick = () => setT(T + 1 / FPS);
+$('tPlay').onclick = przelacz;
+document.querySelectorAll('#tools button').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+
+const menu = $('menu');
+function zamknijMenu() { menu.style.display = 'none'; }
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (y >= Y_N && y < Y_L) {
+    const h = trafienie(x, y);
+    if (h.o === 'nota') {
+      selN = h.id; sel = new Set(); odswiezPanel(); rysuj();
+      menu.innerHTML = '';
+      for (const [t, f] of [['Edytuj', () => otworzPole(h.id)], ['Usuń', opUsunNotatke]]) {
+        const d = document.createElement('div'); d.textContent = t; d.onclick = () => { zamknijMenu(); f(); }; menu.appendChild(d);
+      }
+      menu.style.display = 'block'; menu.style.left = Math.min(e.clientX, innerWidth - 190) + 'px'; menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 6) + 'px';
+    }
+    return;
+  }
+  if (y < Y_B || y >= Y_S) return;
+  const i = sceneAt(xToT(x)), s = sc[i], tK = xToT(x);
+  if (!sel.has(s.id)) { sel = new Set([s.id]); odswiezPanel(); odswiezPodglad(); rysuj(); }
+  const kz = tK >= s.t0 + MIN - EPS && tK <= s.t1 - MIN + EPS && !s.zablokowana && s.typ !== 'dziura';
+  const wkl = !!schowek && !s.zablokowana;
+  const poz = [
+    ['Podziel tutaj', kz, () => { setT(tK); opPodziel(); }],
+    ['Zamień na dziurę / usuń dziurę', mozUsunac(), opDziura],
+    ['Usuń i zamknij lukę', mozUsunac() && sc.length > 1, opUsun],
+    ['Wstaw dziurę tutaj', !s.zablokowana && s.typ !== 'dziura', () => { setT(tK); opWstawDziure(); }],
+    ['Kopiuj', true, opKopiuj],
+    ['Wklej tutaj', wkl, () => { setT(tK); opWklej(); }],
+    ['Zamień obraz…', wybrane().length === 1 && s.typ !== 'k' && s.typ !== 'dziura' && !s.zablokowana, () => galeria(false)],
+    ['Zamień miejscami (X)', mozZamienic(), opZamien]
+  ];
+  menu.innerHTML = '';
+  for (const [t, ok, f] of poz) {
+    const d = document.createElement('div'); d.textContent = t; if (!ok) d.className = 'off';
+    d.onclick = () => { zamknijMenu(); f(); }; menu.appendChild(d);
+  }
+  menu.style.display = 'block';
+  menu.style.left = Math.min(e.clientX, innerWidth - 190) + 'px';
+  menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 6) + 'px';
+});
+window.addEventListener('mousedown', e => { if (!menu.contains(e.target)) zamknijMenu(); });
+window.addEventListener('blur', zamknijMenu);
+
+wczytaj().catch(e => toast('Błąd wczytywania: ' + e.message, true));
+</script>
+</body>
+</html>

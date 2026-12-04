@@ -1,12 +1,14 @@
-Render filmu (Jobs, 22.11): silnik w film/06-produkcja/silnik (film.py: podpisy v22, klipy z ciętym dźwiękiem, klip=True, hook START/FADE_IN, render przez pliki tymczasowe).
+**Silnik filmu:** skopiuj `render/` do `<film>/06-produkcja/silnik/` i ustaw `WIDEO_NARZEDZIA=<repo>/narzedzia/wideo` oraz `WIDEO_RENDER=<repo>/narzedzia/wideo/render`. Pliki z dopiskiem PRZYKŁAD mają dane jednego filmu do podmiany.
+
+Render filmu: silnik w film/06-produkcja/silnik (film.py: podpisy v22, klipy z ciętym dźwiękiem, klip=True, hook START/FADE_IN, render przez pliki tymczasowe).
 klip_wytnij.py (cięcie klipu + przycięcie logo), klip_slowa.py (czasy słów klipu), przyg.py (warstwy: portret/foto_plaskie/ilustracja),
 wzor_sceny_hook.py / wzor_sceny_rozdzial.py = wzory konfiguracji. Zlep: ffmpeg -f concat -c copy. Arkusz z mp4: ffmpeg -vf fps=1/1.5,scale=480:270,tile=5xN.
 
 ## kontrola-tempa.py (proces v32): render nie startuje bez niej
 `python kontrola-tempa.py <katalog_silnika> <rozdzial>`; film.py woła ją sam przed renderem (`film.py <r> --tempo` = tylko kontrola). Kod 1 + lista naruszeń z czasem, gdy:
 a) mapa stoi < 6 s albo pinezka/trasa < 4 s (kilka miejsc: każde 4 s do następnej pinezki); b) w klipie z wypowiedzią jest inne ujęcie, karta/odbitka/postać (dozwolony podpis i napis z tłumaczeniem) albo klip < 3 s; c) osoba bez przedstawienia przy pierwszym pojawieniu się (karta „Imię Nazwisko · rola” w chwili imienia albo słowo roli w tym/poprzednim zdaniu).
-d) **Tylko rozdział `Hook` (27.11, `luki_glosu.py`):** głos (lektorka, gospodarz, klip z wypowiedzią) nie rusza w ciągu 0,2 s od pierwszej klatki albo milknie na dłużej niż 1 s, także na końcu. Muzyka, tło i sceny `cisza` to nie głos. **Wyjątek:** ujęcie muzyczne z `glos: "obraz"` w `04-scenariusz/sceny.json`: wideo z ruchem (nie zdjęcie, nie plansza, nie stopklatka), najwyżej 3,5 s, z głosem w scenie przed i po, a reszta ciszy w tej luce łącznie do 1 s. Zdjęcie albo plansza bez głosu blokuje zawsze. Ruch to zmiana klatek (najazd kamery na zdjęcie zapisany jako wideo przejdzie); pomiar energii, więc hałas wewnątrz klipu liczy się jak głos. W hooku klip może trwać od 2 s (v66). Test: `python -I -X utf8 test_luki_glosu.py`; hook o robotach przechodzi.
-Które silniki to mają (stan 27.11): GTA 6 i Jobs wołają skrypt z zestawu; Roboty i Musk mają własną kopię bez tej zasady. Nowy film ma wołać skrypt z zestawu (przy kopiowaniu skryptu potrzebny też `luki_glosu.py`).
+d) **Tylko rozdział `Hook` (27.11, `luki_glosu.py`):** głos (lektorka, gospodarz, klip z wypowiedzią) nie rusza w ciągu 0,2 s od pierwszej klatki albo milknie na dłużej niż 1 s, także na końcu. Muzyka, tło i sceny `cisza` to nie głos. **Wyjątek:** ujęcie muzyczne z `glos: "obraz"` w `04-scenariusz/sceny.json`: wideo z ruchem (nie zdjęcie, nie plansza, nie stopklatka), najwyżej 3,5 s, z głosem w scenie przed i po, a reszta ciszy w tej luce łącznie do 1 s. Zdjęcie albo plansza bez głosu blokuje zawsze. Ruch to zmiana klatek (najazd kamery na zdjęcie zapisany jako wideo przejdzie); pomiar energii, więc hałas wewnątrz klipu liczy się jak głos. W hooku klip może trwać od 2 s (v66). Test: `python -I -X utf8 test_luki_glosu.py`.
+Nowy film woła skrypt z zestawu (przy kopiowaniu skryptu potrzebny też `luki_glosu.py`).
 Konfiguracja scen musi zawierać `OSOBY = [dict(nazwa, tekst=[formy w tekście lektora], karta=słowo na karcie, rola=[słowa roli])]` i `IGNORUJ = [nazwy własne, które nie są osobami]` (każdy „Imię Nazwisko” spoza obu list to błąd). Wzory: wzor_sceny_hook.py, wzor_sceny_rozdzial.py.
 
 ## Render na GPU (W7)
