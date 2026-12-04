@@ -90,12 +90,10 @@ class Guard(unittest.TestCase):
 
     def test_agent_rules_need_human(self):
         for path in ("agenci/vault/system/zasady-agentow.md", "procesy/wideo/proces-shortow.md"):
-            self.assertIn("CHRONIONE", self.change(path, "nowa zasada
-").stdout)
+            self.assertIn("CHRONIONE", self.change(path, "nowa zasada\n").stdout)
 
     def test_new_process_is_not_protected(self):
-        self.assertEqual(self.change("procesy/grafiki/README.md", "# Grafiki
-").returncode, 0)
+        self.assertEqual(self.change("procesy/grafiki/README.md", "# Grafiki\n").returncode, 0)
 
     def test_secret_is_blocked(self):
         r = self.change("harness/k.py", "KEY = '" + "sk-" + "a1B2" * 8 + "'\n")
