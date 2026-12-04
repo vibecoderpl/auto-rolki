@@ -1,0 +1,12 @@
+# Pliki chronione: przegląd człowieka (włącz "Require review from Code Owners" w ochronie gałęzi).
+# Login do potwierdzenia przez właściciela przed publikacją.
+/AGENTS.md      @vibecoderpl
+/CLAUDE.md      @vibecoderpl
+/OPIEKUN.md     @vibecoderpl
+/LICENSE        @vibecoderpl
+/.github/       @vibecoderpl
+/.claude/       @vibecoderpl
+/checks/        @vibecoderpl
+/probka/        @vibecoderpl
+/.gitignore     @vibecoderpl
+/requirements.txt @vibecoderpl

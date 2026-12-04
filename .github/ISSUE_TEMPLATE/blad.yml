@@ -1,0 +1,11 @@
+name: Błąd
+description: Coś nie działa.
+labels: ["blad", "do-decyzji"]
+body:
+  - type: textarea
+    id: co
+    attributes: { label: Co się stało, description: "Polecenie, wynik, system. Bez kluczy i ścieżek z Twoją nazwą użytkownika." }
+    validations: { required: true }
+  - type: textarea
+    id: oczekiwane
+    attributes: { label: Czego się spodziewałeś }

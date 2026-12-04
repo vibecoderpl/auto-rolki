@@ -1,0 +1,16 @@
+name: Zadanie
+description: Jedna mała zmiana. Etykietę do-wziecia nadaje opiekun.
+labels: ["do-decyzji"]
+body:
+  - type: input
+    id: klocek
+    attributes: { label: Klocek, description: "research / scenariusz / obrazy / glos / montaz / kontrola / publikacja / inne" }
+    validations: { required: true }
+  - type: textarea
+    id: cel
+    attributes: { label: Co ma się zmienić, description: Jedno zadanie. }
+    validations: { required: true }
+  - type: textarea
+    id: gotowe
+    attributes: { label: Gotowe, gdy, description: "Jak sprawdzić, np. test albo widoczna zmiana w próbce." }
+    validations: { required: true }

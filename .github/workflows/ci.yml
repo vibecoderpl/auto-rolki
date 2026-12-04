@@ -1,0 +1,80 @@
+# CI dla każdego PR. Kontrole (bramka, porównanie, kontrola próbki) biegną z kodu gałęzi BAZOWEJ,
+# więc PR nie może ich osłabić. Ten plik jest chroniony: jego zmiany scala tylko człowiek.
+name: CI
+
+on:
+  pull_request:          # nigdy pull_request_target: kod z forków nie dostaje sekretów ani zapisu
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+
+  bramka:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: head, fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}" }
+      - uses: actions/checkout@v4
+        with: { path: base, ref: "${{ github.event.pull_request.base.sha }}" }
+      - name: Ścieżki chronione, sekrety, zakazane pliki, rozmiar
+        run: |
+          git -C head fetch -q origin ${{ github.event.pull_request.base.sha }}
+          python base/checks/guard.py --repo head \
+            --base ${{ github.event.pull_request.base.sha }} --head ${{ github.event.pull_request.head.sha }}
+
+  probka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: head }
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with: { path: base, ref: "${{ github.event.pull_request.base.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-dejavu-core
+      - run: pip install -r ${{ github.event_name == 'pull_request' && 'base' || 'head' }}/requirements.txt
+      - name: Render próbki (po)
+        working-directory: head
+        run: python -m harness run probka --praca ../out/po
+      - name: Kontrola próbki kodem z bazy
+        if: github.event_name == 'pull_request'
+        working-directory: base
+        run: python -m harness run probka --praca ../out/po --od kontrola --do kontrola
+      - name: Render próbki (przed)
+        if: github.event_name == 'pull_request'
+        working-directory: base
+        run: python -m harness run probka --praca ../out/przed
+      - name: Porównanie przed / po
+        if: github.event_name == 'pull_request'
+        run: python base/checks/compare.py out/przed/rolka.mp4 out/po/rolka.mp4 --out out >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probka
+          path: |
+            out/arkusz.png
+            out/porownanie.md
+            out/po/rolka.mp4
+            out/po/kontrola.json
+          if-no-files-found: ignore

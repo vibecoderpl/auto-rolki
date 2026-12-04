@@ -1,0 +1,12 @@
+version: 1
+mode: observe  # pierwszy tydzień tylko obserwuje; usuń tę linię, gdy tytuły checku pokazują to, czego się spodziewasz
+rules:
+  - purpose: "Small change with a passing Claude review: Claude approves and the maintainer's agent may merge. Otherwise one person with write access."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 1 }  # holds on a failed review, on no result and on a large PR
+    override:
+      - { if: "claude/code_review = pass AND pr/diff_lines <= 400 AND pr/files_changed <= 15", verdict: { claude: approves, seats: 0 } }
+  - purpose: "Agent instructions, CI, checks, policy, the sample and dependencies never merge on Claude's approval: a person with write access must approve."
+    paths: ["AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE", ".gitignore", "requirements.txt", ".github/**", "**/.claude/**", "checks/**", "probka/**"]
+    nested: inherit
+    verdict: { claude: comments, seats: 1 }
