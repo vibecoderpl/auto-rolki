@@ -1,0 +1,16 @@
+# Pełny zestaw narzędzi wideo (prosta ścieżka potrzebuje tylko ../../requirements.txt).
+# Programy: ffmpeg, deno (yt-dlp), Codex CLI (obrazy), Antigravity CLI `agy` (Gemini), Blender (AI-balls).
+pillow
+numpy
+scipy
+opencv-python
+moderngl
+scikit-image
+pymatting
+rembg
+faster-whisper
+yt-dlp[default]
+youtube-transcript-api
+PyMuPDF
+playwright
+google-genai

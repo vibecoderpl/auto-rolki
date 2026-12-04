@@ -4,6 +4,13 @@ Zestaw skryptów bez modelu oraz wywołań Gemini (`agy-run.sh`) do zautomatyzow
 
 **Pomocniczy runner:** `agy-run.sh <folder> <model> [prompt.md] [wynik.md]` — uruchamia `agy` w podanym folderze roboczym (ponawia do 3 razy przy błędach startu), czyta `<prompt.md>`, zapisuje `<wynik.md>`, `log.txt` i `err.txt`.
 
+## Zanim zaczniesz (pełny zestaw)
+
+- `pip install -r narzedzia/wideo/requirements.txt` i programy z nagłówka tego pliku.
+- Render domyślnie na GPU AMD (`h264_amf`). Bez AMD: `FILM_GPU=0` i enkoder `libx264`.
+- Plansze: Twoja marka w `MARKA_DIR` (`czcionka.ttf`, `awatar.jpg`, `dzwiek/` z plikami jak w `DZW` w `plansza/plansza.py`) i nazwa w `MARKA_NAPIS`.
+- Test zgodności (04.12): `render/shorty_z_nagran.py` z repo daje plik bajt w bajt taki sam jak silnik autora, a dźwięk zgadza się z opublikowanym shortem. Plansze: obraz i dźwięk identyczne.
+
 ## Ustawienia filmu
 
 Skrypty korzystające z `film.json` przyjmują `--film <folder filmu>` lub zmienną `FILM_DIR`. Flaga ma pierwszeństwo. Bez obu skrypt kończy się komunikatem. Ścieżki względne w JSON liczą się od katalogu tego pliku. Argumenty wskazujące osobne pliki wejścia i wyjścia są względne wobec katalogu wywołania.

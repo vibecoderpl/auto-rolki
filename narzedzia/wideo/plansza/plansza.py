@@ -27,6 +27,9 @@ MARKA = Path(os.environ.get("MARKA_DIR", AQ / "marka"))
 DZ = MARKA / "dzwiek"
 FONT = str(MARKA / "czcionka.ttf")
 AVA = MARKA / "awatar.jpg"
+_brak = [str(x) for x in (Path(FONT), AVA, DZ) if not x.exists()]
+if _brak:
+    raise SystemExit("Plansza potrzebuje Twojej marki w MARKA_DIR (czcionka.ttf, awatar.jpg, dzwiek/). Brak: " + ", ".join(_brak))
 W, H, FPS, SR = 1920, 1080, 25, 48000
 SK, SS = 2.3, 2                      # skala plakietki względem TikToka, supersampling
 NAPIS = os.environ.get("MARKA_NAPIS", "Twój Kanał")
