@@ -89,6 +89,18 @@ class Guard(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("BLOKADA", r.stdout)
 
+    def test_gitattributes_cannot_hide_a_secret(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            git = self.repo(tmp)
+            git("checkout", "-qb", "pr")
+            (Path(tmp) / ".gitattributes").write_text("* -diff\n")
+            (Path(tmp) / "k.py").write_text("KEY = '" + "sk-" + "a1B2" * 8 + "'\n")
+            git("add", ".")
+            git("commit", "-qm", "pr")
+            r = self.guard(tmp)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("klucz", r.stdout)
+
     def test_media_is_blocked(self):
         self.assertEqual(self.change("assets/song.mp3", "x").returncode, 1)
 

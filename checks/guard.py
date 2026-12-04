@@ -12,7 +12,7 @@ import sys
 
 # Zmiana tych ścieżek zawsze wymaga człowieka (nigdy auto-scalanie).
 PROTECTED = [
-    "AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE",
+    "AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE", ".gitattributes",
     ".github/*", ".claude/*", "checks/*", "probka/*", ".gitignore", "requirements.txt",
 ]
 # Pliki, których nie wolno dodać: sekrety, profile lokalne, cudze media.
@@ -40,6 +40,8 @@ MAX_FILES = 15
 
 
 def git(repo, *args):
+    if args[0] == "diff":  # .gitattributes z PR nie może ukryć zmian (-diff, binary, textconv)
+        args = ("diff", "--text", "--no-textconv", "--no-ext-diff") + args[1:]
     return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, text=True,
                           encoding="utf-8", errors="replace").stdout
 

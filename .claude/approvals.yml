@@ -7,6 +7,6 @@ rules:
     override:
       - { if: "claude/code_review = pass AND pr/diff_lines <= 400 AND pr/files_changed <= 15", verdict: { claude: approves, seats: 0 } }
   - purpose: "Agent instructions, CI, checks, policy, the sample and dependencies never merge on Claude's approval: a person with write access must approve."
-    paths: ["AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE", ".gitignore", "requirements.txt", ".github/**", "**/.claude/**", "checks/**", "probka/**"]
+    paths: ["AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE", ".gitignore", ".gitattributes", "requirements.txt", ".github/**", "**/.claude/**", "checks/**", "probka/**"]
     nested: inherit
     verdict: { claude: comments, seats: 1 }

@@ -3,7 +3,7 @@
   doctor                     sprawdza, czy masz wszystko do renderu
   run <temat> [--profil P]   robi rolkę: <temat> to folder z temat.json (np. probka)
   new <nazwa>                zakłada moje/<nazwa>/ z pustym tematem i scenariuszem
-  compare [--base main]      renderuje próbkę na <base> i na Twoich zmianach, porównuje (tryb „ulepsz”)
+  compare [--base upstream/main]renderuje próbkę na <base> i na Twoich zmianach, porównuje (tryb „ulepsz”)
 """
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def main(argv=None) -> int:
     n.add_argument("nazwa")
     n.set_defaults(f=cmd_new)
     c = sub.add_parser("compare")
-    c.add_argument("--base", default="origin/main")
+    c.add_argument("--base", default="upstream/main" if subprocess.run(["git", "remote", "get-url", "upstream"], cwd=ROOT, capture_output=True).returncode == 0 else "origin/main")
     c.add_argument("--profil")
     c.set_defaults(f=cmd_compare)
     a = p.parse_args(argv)
