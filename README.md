@@ -8,7 +8,7 @@ Rolki (shorty, TikToki, Reelsy) z klocków. Każdy klocek wymienisz na swój.
 2. Otwórz go w pustym folderze i wklej:
 
 ```
-Sklonuj https://github.com/vibecoderpl/auto-rolki do podfolderu auto-rolki, wejdź do niego, przeczytaj AGENTS.md i zrób dokładnie to, co tam jest. Pytaj mnie tylko wtedy, gdy AGENTS.md każe.
+Sklonuj gałąź wydanie z https://github.com/vibecoderpl/auto-rolki do podfolderu auto-rolki, wejdź do niego, przeczytaj AGENTS.md i zrób dokładnie to, co tam jest. Pytaj mnie tylko wtedy, gdy AGENTS.md każe.
 ```
 
 3. Agent zapyta Cię **raz** o zgodę na wszystko, co zrobi. Odpowiedz „tak”. Dalej robi sam: instaluje, robi pierwszą rolkę i, jeśli chcesz, sam ulepsza to narzędzie przez PR-y.
@@ -68,6 +68,14 @@ Prosta ścieżka wyżej działa za darmo. Jakość autora daje jego cały proces
 Potrzebne: Claude Code, Codex (obrazy), Antigravity CLI (Gemini), ElevenLabs (opcjonalnie), konektor Google Calendar. Klucze tylko w zmiennych środowiskowych (np. `ELEVENLABS_API_KEY`), nigdy w plikach. Marka (plansze, awatar, czcionka) jest Twoja: `MARKA_DIR`, `MARKA_NAPIS`.
 
 Start: powiedz agentowi „Przeczytaj `procesy/wideo/proces-wideo-wspolny.md` i `agenci/README.md`, ustaw mi pełny zestaw”.
+
+## Bezpieczeństwo i aktualizacje
+
+- Repo to instrukcje dla agenta **i kod**, który działa na Twoim komputerze. Klonuj tylko to repo, nie kopie z nieznanych miejsc.
+- Twój agent na początku każdej rozmowy pobiera najnowsze **wydanie** (gałąź `wydanie`). Zmiany od społeczności trafiają tam dopiero po przeglądzie opiekuna, nie od razu po scaleniu.
+- Swoje rzeczy trzymaj poza plikami repo: `moje/`, `profiles/local.toml`, marka (`MARKA_DIR`), własny vault. Aktualizacja ich nie rusza.
+- Klucze tylko w zmiennych środowiskowych. Nigdy w plikach, nigdy w issue.
+- Pełny zestaw uruchamia Gemini i Codexa bez potwierdzeń (tak pracuje autor). Nie trzymaj w folderze pracy niczego, czego agent nie powinien widzieć.
 
 ## Współpraca
 

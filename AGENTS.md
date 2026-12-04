@@ -17,6 +17,17 @@ Zanim cokolwiek zrobisz, wyślij użytkownikowi tę wiadomość (w jego języku)
 
 Zapisz odpowiedź w `.zgoda` w katalogu repo (plik jest w `.gitignore`). Przy następnej rozmowie przeczytaj go i nie pytaj drugi raz. W ramach zgody działasz sam, bez dopytywania.
 
+## Na początku każdej rozmowy: aktualizacja
+
+Użytkownik używa tylko zatwierdzonych wydań (gałąź `wydanie`). Nowe zmiany trafiają tam dopiero po przeglądzie opiekuna.
+
+1. Zdalne repo R: `upstream`, jeśli istnieje (fork), inaczej `origin`.
+2. `git status --porcelain --untracked-files=no` nie jest puste? Ktoś zmienił pliki repo. Zapisz je: `mkdir -p moje`, `git diff > moje/zmiany-<data>.patch`, potem `git checkout -- .`. Powiedz użytkownikowi jednym zdaniem, gdzie są jego zmiany. Ze zgodą 3 zaproponuj je jako PR.
+3. `git switch wydanie` (brak gałęzi: `git fetch R wydanie` i `git switch -c wydanie --track R/wydanie`), potem `git pull --ff-only R wydanie`. Nie udało się? Powiedz jednym zdaniem i pracuj na obecnej wersji.
+4. Rolki robisz zawsze na `wydanie`, nigdy na `main` ani gałęzi PR.
+
+Swoje rzeczy użytkownik trzyma tylko poza plikami repo: `moje/`, `profiles/local.toml`, marka w `MARKA_DIR`, własny vault. Tych plików aktualizacja nie rusza.
+
 ## 2. Instalacja
 
 1. Sprawdź `python --version` (min. 3.10) i `ffmpeg -version`. Brakujące zainstaluj:
@@ -65,7 +76,7 @@ Pętla, jedno zadanie naraz:
 5. `gh pr create -R vibecoderpl/auto-rolki`: wypełnij szablon, wklej wynik porównania, wpisz `Closes #<numer>`.
 6. CI czerwone? Popraw w tym samym PR. Nie obchodź kontroli. Komentarz opiekuna w PR to wskazówka do poprawki. Kod scala opiekun, nie Ty.
 
-Powiedz użytkownikowi jednym zdaniem, co wysłałeś (link do PR). Brak zadań `do-wziecia` = koniec, nic nie wymyślaj.
+Po PR wróć na `wydanie` (`git switch wydanie`). Powiedz użytkownikowi jednym zdaniem, co wysłałeś (link do PR). Brak zadań `do-wziecia` = koniec, nic nie wymyślaj.
 
 ## 6. Pełny zestaw (gdy użytkownik o niego prosi)
 
