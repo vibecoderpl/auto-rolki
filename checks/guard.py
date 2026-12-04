@@ -14,6 +14,7 @@ import sys
 PROTECTED = [
     "AGENTS.md", "CLAUDE.md", "OPIEKUN.md", "LICENSE", ".gitattributes",
     ".github/*", ".claude/*", "checks/*", "probka/*", ".gitignore", "requirements.txt",
+    "agenci/*", "procesy/wideo/*",  # instrukcje, które agenci użytkowników wczytują
 ]
 # Pliki, których nie wolno dodać: sekrety, profile lokalne, cudze media.
 FORBIDDEN = [

@@ -67,9 +67,15 @@ Pętla, jedno zadanie naraz:
 
 Powiedz użytkownikowi jednym zdaniem, co wysłałeś (link do PR). Brak zadań `do-wziecia` = koniec, nic nie wymyślaj.
 
+## 6. Pełny zestaw (gdy użytkownik o niego prosi)
+
+1. Przeczytaj `agenci/README.md` i zrób ustawienie krok po kroku. Kalendarz i konta podłącza użytkownik; Ty mówisz, gdzie kliknąć.
+2. Projekt wideo: najpierw `procesy/wideo/proces-wideo-wspolny.md`, potem plik formatu (np. `proces-shortow.md`). Kod: `narzedzia/wideo/`.
+3. Brakujące narzędzie (Codex, `agy`, ElevenLabs)? Powiedz jednym zdaniem, co daje i czy kosztuje. Płatne tylko po osobnym „tak”.
+
 ## Zakazy (zawsze)
 
 - Nie commituj kluczy, tokenów, haseł, `.env*`, `.zgoda`, `profiles/local.toml`, `moje/`, `praca/`.
 - Nie dodawaj cudzych assetów: muzyki, klatek z filmów, zdjęć, czcionek.
-- Nie zmieniaj plików chronionych: `AGENTS.md`, `CLAUDE.md`, `OPIEKUN.md`, `LICENSE`, `.github/`, `.claude/`, `checks/`, `probka/`, `.gitignore`, `.gitattributes`, `requirements.txt`. Potrzebna zmiana? Opisz ją w issue, zrobi ją człowiek.
+- Nie zmieniaj plików chronionych: `AGENTS.md`, `CLAUDE.md`, `OPIEKUN.md`, `LICENSE`, `.github/`, `.claude/`, `checks/`, `probka/`, `.gitignore`, `.gitattributes`, `requirements.txt`, `agenci/`, `procesy/wideo/`. Potrzebna zmiana? Opisz ją w issue, zrobi ją człowiek.
 - Nie publikuj filmów użytkownika bez jego osobnego „tak”.

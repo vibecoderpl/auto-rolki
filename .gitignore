@@ -10,3 +10,4 @@ wynik/
 __pycache__/
 *.pyc
 .venv/
+agenci/backup/historia.git/

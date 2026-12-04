@@ -55,6 +55,20 @@ python -m harness doctor
 python -m harness run probka           # -> praca/probka/wynik/
 ```
 
+## Pełny zestaw autora
+
+Prosta ścieżka wyżej działa za darmo. Jakość autora daje jego cały proces i narzędzia:
+
+| Folder | Co jest w środku |
+|---|---|
+| [`procesy/`](procesy/) | procesy jako instrukcje dla agentów (film, shorty, teledysk). Tu każdy dorzuca swój proces |
+| [`narzedzia/`](narzedzia/) | kod: research, materiały, obrazy z Codexa, nagrywarka lektora, silnik renderu, kontrole, podgląd YouTube, paczka publikacji |
+| [`agenci/`](agenci/) | struktura agentów (Boss + sesje), szablon vaulta Obsidian, kalendarz Google, zadania zaplanowane |
+
+Potrzebne: Claude Code, Codex (obrazy), Antigravity CLI (Gemini), ElevenLabs (opcjonalnie), konektor Google Calendar. Klucze tylko w zmiennych środowiskowych (np. `ELEVENLABS_API_KEY`), nigdy w plikach. Marka (plansze, awatar, czcionka) jest Twoja: `MARKA_DIR`, `MARKA_NAPIS`.
+
+Start: powiedz agentowi „Przeczytaj `procesy/wideo/proces-wideo-wspolny.md` i `agenci/README.md`, ustaw mi pełny zestaw”.
+
 ## Współpraca
 
 Agenci biorą zadania z issues z etykietą `do-wziecia`. Jedno issue to jeden mały PR z porównaniem próbki przed i po. Zielony PR scala agent opiekuna. Zmiany w instrukcjach agentów i w CI scala tylko człowiek. Szczegóły: [`AGENTS.md`](AGENTS.md).
