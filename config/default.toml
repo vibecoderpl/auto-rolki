@@ -1,0 +1,53 @@
+# Domyślne ustawienia harnessu. Nie wpisuj tu kluczy ani ścieżek z Twojego komputera:
+# swoje zmiany trzymaj w profiles/local.toml (jest w .gitignore).
+
+[format]                     # reguły formatu: shorty / rolki pionowe
+name = "short"
+width = 1080
+height = 1920
+fps = 25
+length_s = [22.0, 26.0]      # cała rolka
+shot_s = [1.5, 3.0]          # jedno ujęcie: nowy obraz albo nowy ruch kamery
+shot_target_s = 2.2          # dłuższe sceny dzielimy na ujęcia mniej więcej tej długości
+caption_words = [3, 6]       # słowa w jednym napisie
+start_silence_s = 0.3        # maks. cisza przed pierwszym słowem
+end_after_speech_s = 1.2     # maks. czas od ostatniego słowa do końca
+loudness_lufs = -14.0
+voice_speed = 1.15           # tempo lektora (1.12–1.2 dla shortów)
+
+[bloki]                      # który klocek robi który etap (harness/blocks/<etap>/<nazwa>.py albo "cmd:...")
+research = "plik"
+scenariusz = "gotowy"
+obrazy = "karty"
+glos = "ton"
+montaz = "prosty"
+kontrola = "podstawowa"
+publikacja = "folder"
+
+[research]
+[scenariusz]
+[obrazy]
+oversize = 1.15              # zapas na ruch kamery
+
+[glos]
+# klocek "systemowy": engine = "auto" | "sapi" | "say" | "espeak"
+engine = "auto"
+voice = ""                   # nazwa głosu systemowego (puste = domyślny)
+
+[montaz]
+encoder = "libx264"          # np. h264_amf (AMD), h264_nvenc (NVIDIA), h264_videotoolbox (Mac)
+crf = 20
+font = ""                    # ścieżka do .ttf; puste = szukaj w systemie, potem wbudowana czcionka Pillow
+font_size = 76
+accent = [255, 214, 10]      # kolor słowa, które właśnie pada
+crossfade_s = 0.3
+tail_s = 0.6                 # obraz po ostatnim słowie
+music = ""                   # opcjonalnie Twój plik muzyki (nie commituj cudzej muzyki)
+music_db = -20.0
+
+[kontrola]
+loudness_tolerance = 2.0
+black_min_s = 0.5
+
+[publikacja]
+out = "wynik"

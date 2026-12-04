@@ -1,0 +1,11 @@
+# Twoje lokalne rzeczy: nigdy w repo
+profiles/local.toml
+.env
+.env.*
+moje/
+praca/
+wynik/
+# Python
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,18 @@
+{
+  "tytul": "Dlaczego niebo jest niebieskie?",
+  "opis": "Krótko o rozpraszaniu światła. Próbka harnessu rolek.",
+  "tagi": ["nauka", "fizyka", "shorts"],
+  "sceny": [
+    {"id": "s01", "tekst": "Niebo wcale nie jest niebieskie.", "obraz": {"haslo": "?"}},
+    {"id": "s02", "tekst": "To światło Słońca robi sztuczkę.", "obraz": {"haslo": "SŁOŃCE"}},
+    {"id": "s03", "tekst": "Białe światło niesie wszystkie kolory.", "obraz": {"haslo": "BIEL"}},
+    {"id": "s04", "tekst": "Wpada w powietrze pełne cząsteczek.", "obraz": {"haslo": "N2 O2"}},
+    {"id": "s05", "tekst": "Krótkie fale odbijają się najmocniej.", "obraz": {"haslo": "λ"}},
+    {"id": "s06", "tekst": "Niebieski leci we wszystkie strony.", "obraz": {"haslo": "NIEBIESKI"}},
+    {"id": "s07", "tekst": "Więc widzimy go nad głową.", "obraz": {"haslo": "↑"}},
+    {"id": "s08", "tekst": "Fiolet też, ale oko go nie lubi.", "obraz": {"haslo": "FIOLET"}},
+    {"id": "s09", "tekst": "O zachodzie droga jest dłuższa.", "obraz": {"haslo": "ZACHÓD"}},
+    {"id": "s10", "tekst": "Niebieski gubi się po drodze.", "obraz": {"haslo": "…"}},
+    {"id": "s11", "tekst": "Zostaje czerwień. To samo niebo.", "obraz": {"haslo": "CZERWIEŃ"}}
+  ]
+}

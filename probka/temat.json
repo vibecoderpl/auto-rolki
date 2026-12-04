@@ -1,0 +1,11 @@
+{
+  "tytul": "Dlaczego niebo jest niebieskie?",
+  "temat": "rozpraszanie Rayleigha",
+  "jezyk": "pl",
+  "fakty": [
+    {"tekst": "Światło słoneczne jest mieszaniną wszystkich kolorów.", "zrodlo": "https://pl.wikipedia.org/wiki/%C5%9Awiat%C5%82o_bia%C5%82e"},
+    {"tekst": "Cząsteczki powietrza rozpraszają światło krótkofalowe znacznie silniej niż długofalowe (rozpraszanie Rayleigha, ~1/λ⁴).", "zrodlo": "https://pl.wikipedia.org/wiki/Rozpraszanie_Rayleigha"},
+    {"tekst": "Fiolet rozprasza się jeszcze mocniej, ale oko jest na niego mniej czułe, a Słońce emituje go mniej.", "zrodlo": "https://en.wikipedia.org/wiki/Diffuse_sky_radiation"},
+    {"tekst": "O zachodzie światło przechodzi przez grubszą warstwę atmosfery i niebieski zostaje rozproszony po drodze.", "zrodlo": "https://pl.wikipedia.org/wiki/Zach%C3%B3d_S%C5%82o%C5%84ca"}
+  ]
+}

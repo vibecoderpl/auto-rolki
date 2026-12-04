@@ -1,0 +1,19 @@
+# Przykładowy profil (właściciel repo): pokazuje, co można nadpisać. Skopiuj do profiles/local.toml i zmień.
+# Klucze NIGDY tutaj: tylko nazwy zmiennych środowiskowych, z których klocek je czyta.
+
+[format]
+voice_speed = 1.2            # szybki styl „turkusowy”: lektor ok. 1,2×
+
+[montaz]
+encoder = "h264_amf"         # karta AMD; NVIDIA: h264_nvenc; bez karty: libx264
+accent = [32, 220, 200]      # turkus zamiast żółtego
+# font = "C:/Windows/Fonts/seguibl.ttf"
+# music = "D:/moja-muzyka/podklad.mp3"   # tylko muzyka, do której masz prawa
+
+[bloki]
+glos = "systemowy"           # darmowy głos systemu; nagrania własnego głosu: przyszły klocek
+# obrazy = "cmd:python ../moje-klocki/obrazy_codex.py"   # dowolny program jako klocek
+# glos = "elevenlabs"        # płatny klocek (jeszcze nie ma w repo), klucz z env ELEVENLABS_API_KEY
+
+[glos]
+engine = "auto"
