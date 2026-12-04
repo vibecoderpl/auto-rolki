@@ -17,7 +17,7 @@ PROTECTED = [
 ]
 # Pliki, których nie wolno dodać: sekrety, profile lokalne, cudze media.
 FORBIDDEN = [
-    ".env", ".env.*", "*/.env", "*.pem", "*.key", "*.p12", "id_rsa*", "profiles/local.toml", "moje/*", "praca/*",
+    ".env", ".env.*", "*/.env", "*.pem", "*.key", "*.p12", "id_rsa*", "profiles/local.toml", ".zgoda", "moje/*", "praca/*",
     "*.mp3", "*.wav", "*.flac", "*.ogg", "*.m4a", "*.mp4", "*.mov", "*.mkv", "*.webm", "*.ttf", "*.otf",
     "*.jpg", "*.jpeg", "*.png", "*.gif", "*.webp", "*.psd",
 ]

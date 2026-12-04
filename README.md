@@ -2,13 +2,20 @@
 
 Rolki (shorty, TikToki, Reelsy) z klocków. Każdy klocek wymienisz na swój.
 
-## Start w jednym kroku
+## Start: skopiuj i wklej
 
-Wklej swojemu agentowi (Claude Code, Codex, Gemini CLI…):
+1. Zainstaluj [Claude Code](https://claude.com/claude-code) (albo inny agent: Codex, Gemini CLI).
+2. Otwórz go w pustym folderze i wklej:
 
-> Zrób mi pierwszą rolkę z tego repo: https://github.com/vibecoderpl/auto-rolki
+```
+Sklonuj https://github.com/vibecoderpl/auto-rolki do podfolderu auto-rolki, wejdź do niego, przeczytaj AGENTS.md i zrób dokładnie to, co tam jest. Pytaj mnie tylko wtedy, gdy AGENTS.md każe.
+```
 
-Agent przeczyta [`AGENTS.md`](AGENTS.md) i zrobi resztę. Bez kluczy i bez kont.
+3. Agent zapyta Cię **raz** o zgodę na wszystko, co zrobi. Odpowiedz „tak”. Dalej robi sam: instaluje, robi pierwszą rolkę i, jeśli chcesz, sam ulepsza to narzędzie przez PR-y.
+
+Claude Code może jeszcze pytać o zgodę na pojedyncze polecenia. Wybierz wtedy „Yes, and don't ask again”.
+
+Bez kluczy i bez płatnych usług. Konto GitHub jest potrzebne tylko do ulepszania.
 
 ## Jak to działa
 

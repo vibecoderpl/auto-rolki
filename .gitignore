@@ -2,6 +2,7 @@
 profiles/local.toml
 .env
 .env.*
+.zgoda
 moje/
 praca/
 wynik/
