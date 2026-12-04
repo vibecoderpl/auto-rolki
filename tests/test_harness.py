@@ -29,6 +29,10 @@ class Script(unittest.TestCase):
         with self.assertRaises(SystemExit):
             validate({"tytul": "x", "sceny": [{"id": "a", "tekst": ""}]}, {})
 
+    def test_emoji_is_rejected(self):
+        with self.assertRaises(SystemExit):
+            validate({"tytul": "x", "sceny": [{"id": "a", "tekst": "Kot mruczy", "obraz": {"haslo": "🐱"}}]}, {})
+
     def test_caption_chunks_stay_within_limit(self):
         words = list(range(13))
         self.assertTrue(all(3 <= len(c) <= 6 for c in chunks(words, 3, 6)))

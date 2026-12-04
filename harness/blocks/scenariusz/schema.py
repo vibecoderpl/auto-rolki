@@ -19,5 +19,9 @@ def validate(data: dict, settings: dict) -> None:
         ids.add(sid)
         if not str(s.get("tekst", "")).strip():
             errors.append(f"scena {sid}: pusty 'tekst'")
+        for field, val in (("tekst", s.get("tekst", "")), ("haslo", (s.get("obraz") or {}).get("haslo", ""))):
+            bad = sorted({c for c in str(val) if ord(c) > 0x2FFF})
+            if bad:
+                errors.append(f"scena {sid}: '{field}' ma znaki, których czcionka nie pokaże ({''.join(bad)}); użyj słów")
     if errors:
         raise SystemExit("scenariusz.json: " + "; ".join(errors))
